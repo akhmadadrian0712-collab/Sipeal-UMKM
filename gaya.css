@@ -343,3 +343,4 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
 }
 
 .brg-daftar { margin-top: 12px; }
+.untung { margin-top: 8px !important; font-weight: 600; color: var(--in); }

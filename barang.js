@@ -36,6 +36,37 @@ window.SipealBarang = {
       }).join('\n');
     }
 
+    /* Penjualan lewat chat: "chiki 3, sabun 1" atau "jual chiki".
+       Hasil: null (bukan penjualan barang), { galat: teks } (tidak ada yang dicatat), atau { baris: [{ b, q }] }. */
+    function jual(teks) {
+      var pakaiJual = /^\s*jual\s+/i.test(teks);
+      var bagian = teks.split(/\n|;|,(?!\d)|(?<!\d),|\s+dan\s+/i).map(function (s) { return kunci(s).replace(/^jual /, ''); }).filter(Boolean);
+      var daftar = state.barang.slice().sort(function (a, b) { return b.nama.length - a.nama.length; });
+      var hasil = [], utuh = true, dicoba = false, asing = null;
+      bagian.forEach(function (s) {
+        var sisa = s;
+        while (sisa) {
+          var cocok = null, q = 0, lanjut = '';
+          daftar.some(function (b) {
+            var n = kunci(b.nama), r, m;
+            if (sisa !== n && sisa.indexOf(n + ' ') !== 0) return false;
+            r = sisa.slice(n.length).trim();
+            m = /^(\d{1,3})(?: ?(?:pcs|biji|buah))?(?= |$)(?! ?(?:rb|ribu|k|jt|juta)\b)/.exec(r);
+            if (m && +m[1] > 0) { cocok = b; q = +m[1]; lanjut = r.slice(m[0].length).trim(); dicoba = true; return true; }
+            if (!r && pakaiJual) { cocok = b; q = 1; return true; }
+            return false;
+          });
+          if (!cocok) break;
+          hasil.push({ b: cocok, q: q }); sisa = lanjut;
+        }
+        if (sisa) { utuh = false; var x = /^([a-z].*?) \d{1,2}$/.exec(sisa); if (x && !asing) asing = x[1]; }
+      });
+      if (hasil.length && utuh) return { baris: hasil };
+      if (asing) return { galat: 'Belum dicatat: "' + asing + '" tidak ada di daftar barang.\nTambah dulu, contoh: barang ' + asing + ' beli 1500 jual 2000' };
+      if (dicoba) return { galat: 'Belum dicatat: ada bagian yang tidak terbaca.\nTulis barang saja, contoh: chiki 3, sabun 1\nBiaya atau nominal dikirim terpisah.' };
+      return null;
+    }
+
     /* Daftar di panel Barang */
     function render() {
       var el = $('#brgDaftar'), q = kunci($('#brgCari').value);
@@ -93,6 +124,6 @@ window.SipealBarang = {
       tutup(); A.simpan(); render(); A.toast('Barang tersimpan');
     });
 
-    return { perintah: perintah, render: render };
+    return { perintah: perintah, jual: jual, render: render };
   }
 };

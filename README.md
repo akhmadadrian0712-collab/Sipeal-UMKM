@@ -25,7 +25,7 @@ Settings > Pages > Deploy from a branch > `main` / `(root)`.
 ## Tahap
 - [x] 1. Pondasi
 - [x] 2. Daftar barang
-- [ ] 3. Jual
+- [x] 3. Jual
 - [ ] 4. Kulakan, stok, pengeluaran
 - [ ] 5. Bon
 - [ ] 6. Laporan

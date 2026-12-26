@@ -1,6 +1,6 @@
 /* Service worker Sipeal Usaha: aplikasi tetap terbuka saat offline.
    Berkas aplikasi diambil dari internet bila bisa (jadi selalu terbaru), dan dari simpanan bila offline. */
-var NAMA = 'sipeal-umkm-v4';
+var NAMA = 'sipeal-umkm-v5';
 var INTI = ['./', 'index.html', 'gaya.css', 'dagang.js', 'barang.js', 'app.js', 'awan.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 var LUAR = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

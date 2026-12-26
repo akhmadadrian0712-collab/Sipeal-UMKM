@@ -14,11 +14,11 @@
   var DEFAULT_ID = { 'w-cash': 1, 'w-ewallet': 1, 'w-tabungan': 1 };
 
   /* ---------- bentuk data ---------- */
-  function kunciTx(t) { return JSON.stringify([t.tgl, t.nama, t.tipe, t.sub, t.jumlah, t.t, t.w, t.ke || '']); }
-  function dataTx(t) { return { tgl: t.tgl, nama: t.nama, tipe: t.tipe, sub: t.sub, jumlah: t.jumlah, t: t.t, w: t.w || 'w-cash', ke: t.ke || '' }; }
+  function kunciTx(t) { return JSON.stringify([t.tgl, t.nama, t.tipe, t.sub, t.jumlah, t.t, t.w, t.ke || '', t.j || '']); }
+  function dataTx(t) { return { tgl: t.tgl, nama: t.nama, tipe: t.tipe, sub: t.sub, jumlah: t.jumlah, t: t.t, w: t.w || 'w-cash', ke: t.ke || '', j: t.j || null }; }
   function dariTx(d) {
     var o = d.data();   // catatan lama (sebelum ada dompet) tidak punya w: dianggap milik Cash
-    return { id: d.id, tgl: String(o.tgl), nama: String(o.nama), tipe: String(o.tipe), sub: String(o.sub), jumlah: Number(o.jumlah), t: Number(o.t) || 0, contoh: false, w: o.w ? String(o.w) : 'w-cash', ke: o.ke ? String(o.ke) : '' };
+    return { id: d.id, tgl: String(o.tgl), nama: String(o.nama), tipe: String(o.tipe), sub: String(o.sub), jumlah: Number(o.jumlah), t: Number(o.t) || 0, contoh: false, w: o.w ? String(o.w) : 'w-cash', ke: o.ke ? String(o.ke) : '', j: o.j ? { b: String(o.j.b), q: Number(o.j.q), beli: Number(o.j.beli), jual: Number(o.j.jual) } : null };
   }
   function kunciDm(d, urut) { return JSON.stringify([d.nama, d.jenis, d.warna, d.saldoAwal, urut]); }
   function dataDm(d, urut) { return { nama: d.nama, jenis: d.jenis, warna: d.warna, saldoAwal: d.saldoAwal, urut: urut }; }
