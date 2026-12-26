@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sipeal Usaha</title>
+<meta name="theme-color" content="#EDF0F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1220" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sipeal Usaha">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<div class="app" id="app" data-view="catat">
+  <header class="top">
+    <div class="brand"><span class="brand-name">Sipeal</span><span class="brand-sub">Usaha</span></div>
+    <div class="top-note" id="akunBox"><span id="akunStatus">Data di perangkat ini</span><button type="button" class="akun-btn" id="akunBtn" hidden></button></div>
+  </header>
+
+  <main class="main">
+    <aside class="strip" id="strip" aria-label="Dompet">
+      <button type="button" class="total" id="total"></button>
+      <div class="cards" id="cards"></div>
+    </aside>
+
+    <section class="panel" id="p-catat" aria-label="Catat transaksi">
+      <div class="feed" id="feed" role="log" aria-live="polite"></div>
+      <div class="kosong" id="kosong" hidden aria-label="Hari yang belum dicatat"></div>
+      <div class="saran" id="saran" hidden aria-label="Saran nama"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <label class="datechip" id="datechip"><span id="tglLabel">Hari ini</span><input type="date" id="tgl" aria-label="Tanggal transaksi"></label>
+        <button type="button" class="tgl-reset" id="tglReset" hidden aria-label="Kembali ke tanggal hari ini" title="Kembali ke hari ini">×</button>
+        <textarea class="field" id="teks" rows="1" placeholder="jual es teh 20rb" enterkeyhint="send" aria-label="Tulis transaksi" autocapitalize="none" spellcheck="false"></textarea>
+        <button class="send" id="kirim" type="submit" aria-label="Kirim" disabled>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <section class="panel" id="p-ringkasan" aria-label="Ringkasan bulan">
+      <div class="scroll" id="ringkasan"></div>
+    </section>
+
+    <section class="panel" id="p-analisis" aria-label="Analisis dan pencarian">
+      <div class="scroll" id="analisis"></div>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Tampilan">
+    <button type="button" id="navCatat" aria-current="page">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+      Catat
+    </button>
+    <button type="button" id="navRingkasan">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+      Ringkasan
+    </button>
+    <button type="button" id="navAnalisis">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9"/><circle cx="20" cy="6" r="1.2"/></svg>
+      Analisis
+    </button>
+  </nav>
+
+  <div class="scrim" id="scrim" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <h2 id="sheetTitle">Ubah transaksi</h2>
+      <form class="form" id="editForm" autocomplete="off">
+        <label for="eNama">Nama<input id="eNama" type="text" required></label>
+        <div class="two">
+          <label for="eJumlah">Jumlah (Rp)<input id="eJumlah" type="text" inputmode="numeric" required></label>
+          <label for="eTgl">Tanggal<input id="eTgl" type="date" required></label>
+        </div>
+        <div class="two" id="rowJenis">
+          <label for="eTipe">Jenis<select id="eTipe"></select></label>
+          <label for="eSub">Kategori<select id="eSub"></select></label>
+        </div>
+        <label for="eDompet" id="rowDompet">Dompet<select id="eDompet"></select></label>
+        <div class="two" id="rowTrf" hidden>
+          <label for="eDari">Dari dompet<select id="eDari"></select></label>
+          <label for="eKe">Ke dompet<select id="eKe"></select></label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn danger" id="eHapus">Hapus</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="eTutup">Tutup</button>
+          <button type="submit" class="btn primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrimD" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <h2 id="dTitle">Dompet baru</h2>
+      <form class="form" id="dForm" autocomplete="off">
+        <label for="dNama">Nama dompet<input id="dNama" type="text" maxlength="24" required placeholder="mis. Bank, Dana, Laci 2"></label>
+        <div class="two">
+          <label for="dJenis">Jenis<select id="dJenis"></select></label>
+          <label for="dSaldo">Saldo awal (Rp)<input id="dSaldo" type="text" inputmode="numeric" placeholder="0"></label>
+        </div>
+        <fieldset><legend>Warna</legend><div class="swatches" id="dWarna" role="radiogroup" aria-label="Warna dompet"></div></fieldset>
+        <p class="sec-note" id="dInfo" style="margin:0"></p>
+        <div class="actions">
+          <button type="button" class="btn danger" id="dHapus">Hapus</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="dTutup">Tutup</button>
+          <button type="submit" class="btn primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <input type="file" id="fileImpor" accept=".csv,text/csv,text/plain" hidden>
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="dagang.js"></script>
+<script src="app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="awan.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>

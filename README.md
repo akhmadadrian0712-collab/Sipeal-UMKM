@@ -1,0 +1,31 @@
+# Sipeal Usaha
+
+Pencatat keuangan untuk usaha dagang kecil (toko kelontong, grosir jajan). Dikembangkan dari Sipeal.
+
+## Berkas
+| Berkas | Isi |
+|---|---|
+| `index.html`, `gaya.css` | tampilan |
+| `app.js` | inti: dompet, chat, ringkasan, analisis |
+| `dagang.js` | modul Dagang: kategori, kata kunci, dompet awal, contoh |
+| `awan.js` | login dan sinkron akun |
+| `firebase-config.js`, `firestore.rules` | pengaturan Firebase |
+
+## Menghubungkan Firebase (project baru)
+1. Buka console.firebase.google.com, buat project baru, misalnya `sipeal-usaha`.
+2. Authentication > Sign-in method: aktifkan Google.
+3. Authentication > Settings > Authorized domains: tambahkan `akhmadadrian0712-collab.github.io`.
+4. Firestore Database: buat database, lalu di tab Rules tempel isi `firestore.rules` dan Publish.
+5. Project settings > Your apps > Web: salin `firebaseConfig` ke `firebase-config.js`.
+
+## Memasang di GitHub Pages
+Settings > Pages > Deploy from a branch > `main` / `(root)`.
+
+## Tahap
+- [x] 1. Pondasi
+- [ ] 2. Daftar barang
+- [ ] 3. Jual
+- [ ] 4. Kulakan, stok, pengeluaran
+- [ ] 5. Bon
+- [ ] 6. Laporan
+- [ ] 7. Simulasi
