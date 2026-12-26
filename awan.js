@@ -10,7 +10,7 @@
   var statusEl = $('#akunStatus'), btn = $('#akunBtn');
   if (!S || !statusEl || !btn) return;
 
-  var A = { user: null, auth: null, db: null, armTimer: null, tx: null, dompet: null };
+  var A = { user: null, auth: null, db: null, armTimer: null, tx: null, dompet: null, barang: null };
   var DEFAULT_ID = { 'w-cash': 1, 'w-ewallet': 1, 'w-tabungan': 1 };
 
   /* ---------- bentuk data ---------- */
@@ -69,7 +69,29 @@
     return s;
   }
 
+  function dataBrg(b) { return { nama: b.nama, beli: b.beli, jual: b.jual }; }
+  function kunciBrg(b) { return JSON.stringify([b.nama, b.beli, b.jual]); }
+  function dariBrg(doc) { var o = doc.data(); return { id: doc.id, nama: String(o.nama), beli: Number(o.beli) || 0, jual: Number(o.jual) || 0 }; }
+
   function bangun() {
+    A.barang = buatSinkron({
+      nama: 'barang',
+      ambil: function () { return S.state.barang; },
+      kunci: kunciBrg, data: dataBrg,
+      terima: function (snap, pertama, s) {
+        var awan = snap.docs.map(dariBrg), idAwan = {}, namaAwan = {};
+        awan.forEach(function (b) { idAwan[b.id] = true; namaAwan[b.nama.toLowerCase()] = true; s.peta[b.id] = kunciBrg(b); });
+        if (pertama) {
+          var lokalSaja = S.state.barang.filter(function (b) { return !idAwan[b.id] && !namaAwan[b.nama.toLowerCase()]; });
+          S.state.barang = awan.concat(lokalSaja);
+          S.simpanLokal(); S.renderAll(); s.dorong();
+        } else {
+          S.state.barang = awan;
+          Object.keys(s.peta).forEach(function (id) { if (!idAwan[id]) delete s.peta[id]; });
+          S.simpanLokal(); S.renderAll();
+        }
+      }
+    });
     A.tx = buatSinkron({
       nama: 'tx',
       ambil: function () { return S.state.tx; },
@@ -120,7 +142,7 @@
     btn.hidden = false; btn.className = 'akun-btn';
     if (!siap) { statusEl.textContent = 'Data di perangkat ini'; btn.hidden = true; return; }
     if (!A.user) { statusEl.textContent = 'Belum masuk'; btn.textContent = 'Masuk dengan Google'; btn.classList.add('utama'); return; }
-    var pending = (A.tx && A.tx.pending) || (A.dompet && A.dompet.pending);
+    var pending = (A.tx && A.tx.pending) || (A.dompet && A.dompet.pending) || (A.barang && A.barang.pending);
     var st = !navigator.onLine ? 'Offline · tersimpan di perangkat' : pending ? 'Menyimpan…' : 'Tersinkron';
     statusEl.textContent = st + ' · ' + (A.user.email || '');
     btn.textContent = 'Keluar';
@@ -129,6 +151,7 @@
     // dompet dikirim lebih dulu supaya catatan tidak pernah menunjuk dompet yang belum ada di akun
     if (A.dompet) A.dompet.dorong();
     if (A.tx) A.tx.dorong();
+    if (A.barang) A.barang.dorong();
   }
 
   function masuk() {
@@ -165,9 +188,9 @@
     bangun();
     A.auth.onAuthStateChanged(function (u) {
       var sebelum = A.user; A.user = u;
-      if (u) { A.dompet.dengar(); A.tx.dengar(); }
+      if (u) { A.dompet.dengar(); A.tx.dengar(); A.barang.dengar(); }
       else {
-        A.tx.berhenti(); A.dompet.berhenti();
+        A.tx.berhenti(); A.dompet.berhenti(); A.barang.berhenti();
         if (sebelum) S.resetLokal();   // baru saja keluar: kosongkan data lokal supaya tidak terbaca orang lain di perangkat ini
       }
       tampilkan();

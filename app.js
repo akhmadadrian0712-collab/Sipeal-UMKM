@@ -130,7 +130,7 @@
 
   /* ================= Data ================= */
   var KEY = 'sipeal.umkm.v1';   // wajib beda dari Sipeal pribadi: keduanya berbagi alamat github.io
-  var state = { tx: [], dompet: salinDompet(), chats: {}, aktif: 'w-cash', lingkup: 'dompet', contoh: false, bulan: hariIni().slice(0, 7), nol: {}, catTipe: 'Pengeluaran', an: { q: '', tipe: 'Pengeluaran', rentang: 6, kat: '', banyak: 40 }, edit: null, editD: null };
+  var state = { tx: [], barang: [], dompet: salinDompet(), chats: {}, aktif: 'w-cash', lingkup: 'dompet', contoh: false, bulan: hariIni().slice(0, 7), nol: {}, catTipe: 'Pengeluaran', an: { q: '', tipe: 'Pengeluaran', rentang: 6, kat: '', banyak: 40 }, edit: null, editD: null };
   var idSeq = 0;
   function newId(p) { idSeq++; return p + Date.now().toString(36) + idSeq + Math.random().toString(36).slice(2, 5); }
 
@@ -143,7 +143,7 @@
   function paket() {
     var chats = {};
     Object.keys(state.chats).forEach(function (k) { if (Array.isArray(state.chats[k])) chats[k] = state.chats[k].slice(-60); });
-    return JSON.stringify({ v: 2, tx: state.tx, dompet: state.dompet, chats: chats, aktif: state.aktif, lingkup: state.lingkup, contoh: state.contoh, nol: state.nol });
+    return JSON.stringify({ v: 2, tx: state.tx, barang: state.barang, dompet: state.dompet, chats: chats, aktif: state.aktif, lingkup: state.lingkup, contoh: state.contoh, nol: state.nol });
   }
   function simpanLokal() { try { localStorage.setItem(KEY, paket()); } catch (e) {} }
   function simpan() { simpanLokal(); if (window.SipealAwan) window.SipealAwan.dorong(); }
@@ -162,10 +162,11 @@
     state.lingkup = o.lingkup === 'semua' ? 'semua' : 'dompet';
     state.contoh = !!o.contoh;
     state.nol = o.nol && typeof o.nol === 'object' ? o.nol : {};
+    state.barang = Array.isArray(o.barang) ? o.barang : [];
     return true;
   }
   function resetLokal() {
-    state.tx = []; state.dompet = salinDompet(); state.chats = {}; state.aktif = 'w-cash'; state.lingkup = 'dompet'; state.contoh = false; state.nol = {};
+    state.tx = []; state.barang = []; state.dompet = salinDompet(); state.chats = {}; state.aktif = 'w-cash'; state.lingkup = 'dompet'; state.contoh = false; state.nol = {};
     simpanLokal(); renderAll();
   }
   function buatTx(o) {
@@ -337,7 +338,7 @@
           h('div', { class: 'chips' }, chips.map(function (c) {
             return h('button', { type: 'button', class: 'chip', text: c, onclick: function () { var f = $('#teks'); f.value = c; f.focus(); segarkanKirim(); } });
           })),
-          h('p', { class: 'sec-note', style: 'margin-top:10px', text: 'Ketik "kemarin" untuk tanggal kemarin, atau pilih tanggal di kiri kolom ketik. "pindah 100rb ke QRIS" memindahkan saldo antar dompet. Mengejar catatan beberapa hari: tulis nama hari atau tanggal (senin, 12/12) di baris sendiri, lalu transaksinya di bawahnya. /saldo 250rb menyesuaikan saldo dengan saldo aslimu. /hapus membatalkan catatan terakhir, /rekap meringkas bulan ini, /impor memindahkan data lama dari file CSV.' }));
+          h('p', { class: 'sec-note', style: 'margin-top:10px', text: 'Ketik "kemarin" untuk tanggal kemarin, atau pilih tanggal di kiri kolom ketik. "pindah 100rb ke QRIS" memindahkan saldo antar dompet. Mengejar catatan beberapa hari: tulis nama hari atau tanggal (senin, 12/12) di baris sendiri, lalu transaksinya di bawahnya. /saldo 250rb menyesuaikan saldo dengan saldo aslimu. /hapus membatalkan catatan terakhir, /rekap meringkas bulan ini, /impor memindahkan data lama dari file CSV. Tambah barang: barang chiki beli 1500 jual 2000.' }));
       } else if (m.kind === 'catat') {
         var n = m.items.length;
         isi = h('div', { class: 'bubble-bot' },
@@ -378,7 +379,7 @@
   function kirimPesan(teks) {
     teks = teks.trim();
     if (!teks) return;
-    var tglPilih = $('#tgl').value || hariIni(), dm = dompetAktif(), bh;
+    var tglPilih = $('#tgl').value || hariIni(), dm = dompetAktif(), bh, balas;
     chat().push({ id: newId('m'), role: 'user', text: teks });
     var low = teks.toLowerCase();
 
@@ -402,6 +403,8 @@
       setTimeout(function () { $('#fileImpor').click(); }, 0);
     } else if (low.charAt(0) === '/') {
       pesanTeks('Perintah tidak dikenal. Pakai /rekap, /hapus, /saldo, /impor, atau tulis transaksi.');
+    } else if ((balas = modulBarang.perintah(teks))) {
+      pesanTeks(balas);
     } else if ((bh = bacaBanyakHari(teks, tglPilih))) {
       siapkanBanyak(bh);
     } else {
@@ -937,7 +940,8 @@
   function saklarDesktop(aktif) {
     return h('div', { class: 'seg desk-only', role: 'group', 'aria-label': 'Tampilan kanan' },
       h('button', { type: 'button', 'aria-pressed': aktif === 'ringkasan' ? 'true' : 'false', text: 'Ringkasan', onclick: function () { pilihTampilan('ringkasan'); } }),
-      h('button', { type: 'button', 'aria-pressed': aktif === 'analisis' ? 'true' : 'false', text: 'Analisis', onclick: function () { pilihTampilan('analisis'); } }));
+      h('button', { type: 'button', 'aria-pressed': aktif === 'analisis' ? 'true' : 'false', text: 'Analisis', onclick: function () { pilihTampilan('analisis'); } }),
+      h('button', { type: 'button', 'aria-pressed': 'false', text: 'Barang', onclick: function () { pilihTampilan('barang'); } }));
   }
   function labelRentang(n) { return n === 0 ? 'semua waktu' : n + ' bulan terakhir'; }
   function renderAnalisis() {
@@ -1121,7 +1125,7 @@
   var CONTOH_KETIK = M.CONTOH_KETIK;
   function renderAll() {
     if (!dompetById(state.aktif)) state.aktif = state.dompet[0].id;
-    tema(); renderKartu(); renderChat(); renderRingkasan(); renderAnalisis(); renderSaran(); renderKosong();
+    tema(); renderKartu(); renderChat(); renderRingkasan(); renderAnalisis(); renderSaran(); renderKosong(); modulBarang.render();
     var dm = dompetAktif(); $('#teks').placeholder = dm.nama + ': ' + (CONTOH_KETIK[dm.jenis] || CONTOH_KETIK.lain);
   }
   function segarkanKirim() { $('#kirim').disabled = !$('#teks').value.trim(); }
@@ -1137,10 +1141,13 @@
     $('#navCatat').setAttribute('aria-current', v === 'catat' ? 'page' : 'false');
     $('#navRingkasan').setAttribute('aria-current', v === 'ringkasan' ? 'page' : 'false');
     $('#navAnalisis').setAttribute('aria-current', v === 'analisis' ? 'page' : 'false');
+    $('#navBarang').setAttribute('aria-current', v === 'barang' ? 'page' : 'false');
     if (v === 'catat') { var f = $('#feed'); f.scrollTop = f.scrollHeight; }
   }
 
+  var modulBarang;
   function mulai() {
+    modulBarang = window.SipealBarang.pasang({ h: h, $: $, rp: rp, state: state, newId: newId, simpan: simpan, toast: toast, bacaNominal: bacaNominal });
     if (!muat()) { isiContoh(); }
     $('#tgl').value = hariIni(); $('#tgl').max = tambahHari(hariIni(), 0);
     segarkanTanggal(); segarkanKirim();
@@ -1171,6 +1178,8 @@
     $('#navRingkasan').addEventListener('click', function () { pilihTampilan('ringkasan'); });
     $('#navAnalisis').addEventListener('click', function () { pilihTampilan('analisis'); });
     $('#total').addEventListener('click', bukaGabungan);
+    $('#navBarang').addEventListener('click', function () { pilihTampilan('barang'); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ke]'), function (b) { b.addEventListener('click', function () { pilihTampilan(b.getAttribute('data-ke')); }); });
 
     $('#eTipe').addEventListener('change', function () { isiSub($('#eTipe').value, null); });
     $('#eTutup').addEventListener('click', tutupEdit);

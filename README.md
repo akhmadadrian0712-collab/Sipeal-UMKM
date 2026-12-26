@@ -8,6 +8,7 @@ Pencatat keuangan untuk usaha dagang kecil (toko kelontong, grosir jajan). Dikem
 | `index.html`, `gaya.css` | tampilan |
 | `app.js` | inti: dompet, chat, ringkasan, analisis |
 | `dagang.js` | modul Dagang: kategori, kata kunci, dompet awal, contoh |
+| `barang.js` | modul Dagang: daftar barang |
 | `awan.js` | login dan sinkron akun |
 | `firebase-config.js`, `firestore.rules` | pengaturan Firebase |
 
@@ -23,7 +24,7 @@ Settings > Pages > Deploy from a branch > `main` / `(root)`.
 
 ## Tahap
 - [x] 1. Pondasi
-- [ ] 2. Daftar barang
+- [x] 2. Daftar barang
 - [ ] 3. Jual
 - [ ] 4. Kulakan, stok, pengeluaran
 - [ ] 5. Bon
