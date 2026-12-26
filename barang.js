@@ -4,7 +4,7 @@ window.SipealBarang = {
   pasang: function (A) {
     'use strict';
     var h = A.h, $ = A.$, rp = A.rp, state = A.state;
-    var sunting = null, hapusSiap = false;
+    var sunting = null, hapusSiap = false, stokAwalForm = '';
     var SATUAN = '(?:\\s*(?:rb|ribu|k|jt|juta))?';
     var POLA = new RegExp('^barang\\s+(.+?)\\s+beli\\s+(\\d[\\d.,]*' + SATUAN + ')\\s+jual\\s+(\\d[\\d.,]*' + SATUAN + ')$', 'i');
 
@@ -20,6 +20,57 @@ window.SipealBarang = {
       if (baru) { b = { id: A.newId('b'), nama: nama.slice(0, 60), beli: beli, jual: jual }; state.barang.push(b); }
       else { b.beli = beli; b.jual = jual; }
       return (baru ? 'Barang ditambah: ' : 'Harga diperbarui: ') + b.nama + '\nBeli ' + rp(beli) + ' · jual ' + rp(jual) + ' · ' + ketUntung(beli, jual);
+    }
+
+    /* Stok dihitung dari catatan (kulakan menambah, penjualan mengurangi), jadi "Batalkan" otomatis mengembalikannya.
+       b.awal = angka dasar; null berarti stok barang ini belum dicatat. */
+    var BATAS = 5;
+    function gerak(id) { return state.tx.reduce(function (a, t) { return t.j && t.j.b === id ? a + (t.j.masuk ? t.j.q : -t.j.q) : a; }, 0); }
+    function stok(b) { return typeof b.awal === 'number' ? b.awal + gerak(b.id) : null; }
+    function batas(b) { return typeof b.min === 'number' ? b.min : BATAS; }
+    function menipis(b) { var s = stok(b); return s !== null && s <= batas(b); }
+    function setStok(b, n) { b.awal = n - gerak(b.id); }
+    function mulaiLacak(b) { if (typeof b.awal !== 'number') setStok(b, 0); }   // penjualan sebelum stok dicatat tidak ikut dikurangkan
+    function ketStok(b) { var s = stok(b); return s === null ? 'stok belum diisi' : (menipis(b) ? 'stok menipis: ' : 'stok ') + s; }
+    function pisah(teks) { return teks.split(/\n|;|,(?!\d)|(?<!\d),|\s+dan\s+/i).map(kunci).filter(Boolean); }
+    function namaTerurut() { return state.barang.slice().sort(function (a, b) { return b.nama.length - a.nama.length; }); }
+    function awalan(s) { return namaTerurut().filter(function (b) { return s.indexOf(kunci(b.nama) + ' ') === 0; })[0] || null; }
+
+    /* "stok chiki 40" = stok di rak sekarang 40 */
+    function perintahStok(teks) {
+      if (!/^stok\s/i.test(teks)) return null;
+      var balas = [], ubah = [], kena = false;
+      pisah(teks).forEach(function (s) {
+        s = s.replace(/^stok /, '');
+        var b = awalan(s), r = b ? s.slice(kunci(b.nama).length + 1) : '';
+        if (b && /^\d{1,4}$/.test(r)) { kena = true; ubah.push([b, +r]); return; }
+        var x = /^([a-z].*?) \d{1,2}$/.exec(s);
+        if (x) { kena = true; balas.push('"' + x[1] + '" tidak ada di daftar barang.'); }
+      });
+      if (!kena) return null;
+      ubah.forEach(function (u) { setStok(u[0], u[1]); balas.push('Stok ' + u[0].nama + ' sekarang ' + u[1]); });
+      return balas.join('\n');
+    }
+
+    /* "kulakan chiki 40 60rb" (jumlah, lalu total bayar). Tanpa total: dipakai harga beli di daftar. */
+    function kulak(teks) {
+      if (!/^\s*kulak(an)?\s/i.test(teks)) return null;
+      var hasil = [], asing = null, salah = false, dicoba = false;
+      pisah(teks).forEach(function (s) {
+        s = s.replace(/^kulak(an)? /, '');
+        var b = awalan(s), r = b ? s.slice(kunci(b.nama).length + 1) : '';
+        var m = b && /^(\d{1,4})(?: ?(?:pcs|biji|buah))?(?: (?:rp ?)?(\d[\d.,]*(?: ?(?:rb|ribu|k|jt|juta))?))?$/.exec(r);
+        var total = m && (m[2] ? harga(m[2]) : +m[1] * b.beli);
+        if (m && +m[1] > 0 && total > 0 && (!m[2] || total >= 100)) { dicoba = true; hasil.push({ b: b, q: +m[1], total: total }); return; }
+        salah = true;
+        if (b && /^\d+(?!\d|[.,]| ?(rb|ribu|k|jt|juta)\b)/.test(r)) dicoba = true;
+        var x = !b && /^([a-z].*?) (?:\d{1,2}|\d{1,4} \d.*)$/.exec(s);
+        if (x && !asing) asing = x[1];
+      });
+      if (hasil.length && !salah) return { baris: hasil };
+      if (asing) return { galat: 'Belum dicatat: "' + asing + '" tidak ada di daftar barang.\nTambah dulu, contoh: barang ' + asing + ' beli 1500 jual 2000' };
+      if (dicoba) return { galat: 'Belum dicatat: ada bagian yang tidak terbaca.\nContoh: kulakan chiki 40 60rb, sabun 10 30rb\nJumlah dihitung per satuan yang dijual.' };
+      return null;
     }
 
     /* Chat: "barang chiki beli 1500 jual 2000", boleh beberapa baris.
@@ -73,7 +124,9 @@ window.SipealBarang = {
       var daftar = state.barang.filter(function (b) { return kunci(b.nama).indexOf(q) >= 0; })
         .sort(function (a, b) { return a.nama.localeCompare(b.nama, 'id'); });
       el.textContent = '';
-      $('#brgJumlah').textContent = state.barang.length + ' barang';
+      var tipis = state.barang.filter(menipis).length;
+      $('#brgJumlah').textContent = state.barang.length + ' barang' + (tipis ? ' · ' + tipis + ' menipis' : '');
+      daftar.sort(function (a, b) { return menipis(b) - menipis(a); });
       if (!daftar.length) {
         el.append(h('div', { class: 'empty', text: state.barang.length ? 'Tidak ada barang yang cocok.' : 'Belum ada barang. Tekan "+ Barang", atau ketik di Catat: barang chiki beli 1500 jual 2000' }));
         return;
@@ -81,7 +134,8 @@ window.SipealBarang = {
       daftar.forEach(function (b) {
         el.append(h('button', { type: 'button', class: 'tx ' + (b.jual < b.beli ? 't-Pengeluaran' : 't-Pemasukan'), onclick: function () { buka(b.id); } },
           h('span', { class: 'dot t' }),
-          h('div', { class: 'row-main' }, h('div', { class: 'row-name', text: b.nama }), h('div', { class: 'row-sub', text: 'Beli ' + rp(b.beli) + ' · ' + ketUntung(b.beli, b.jual) })),
+          h('div', { class: 'row-main' }, h('div', { class: 'row-name', text: b.nama }), h('div', { class: 'row-sub', text: 'Beli ' + rp(b.beli) + ' · ' + ketUntung(b.beli, b.jual) }),
+            h('div', { class: menipis(b) ? 'warn' : 'row-sub', text: ketStok(b) })),
           h('span', { class: 'amt', text: rp(b.jual) })));
       });
     }
@@ -96,6 +150,8 @@ window.SipealBarang = {
       sunting = b ? b.id : null; hapusSiap = false;
       $('#bTitle').textContent = b ? 'Ubah barang' : 'Barang baru';
       $('#bNama').value = b ? b.nama : ''; $('#bBeli').value = b ? String(b.beli) : ''; $('#bJual').value = b ? String(b.jual) : '';
+      $('#bStok').value = b && stok(b) !== null ? String(stok(b)) : ''; $('#bMin').value = b ? String(batas(b)) : String(BATAS);
+      stokAwalForm = $('#bStok').value;
       $('#bHapus').hidden = !b; $('#bHapus').textContent = 'Hapus'; $('#bHapus').classList.remove('armed');
       pratinjau(); $('#scrimB').hidden = false; $('#bNama').focus();
     }
@@ -120,10 +176,13 @@ window.SipealBarang = {
       var lain = cari(nama);
       if (lain && lain.id !== sunting) { A.toast('Nama barang itu sudah ada'); return; }
       var b = state.barang.filter(function (x) { return x.id === sunting; })[0];
-      if (b) { b.nama = nama; b.beli = beli; b.jual = jual; } else simpanBarang(nama, beli, jual);
+      if (b) { b.nama = nama; b.beli = beli; b.jual = jual; } else { simpanBarang(nama, beli, jual); b = cari(nama); }
+      var s = $('#bStok').value.trim(), min = parseInt($('#bMin').value, 10);
+      b.min = min >= 0 ? min : BATAS;
+      if (s !== stokAwalForm) { if (s === '') b.awal = null; else if (/^-?\d+$/.test(s)) setStok(b, +s); }
       tutup(); A.simpan(); render(); A.toast('Barang tersimpan');
     });
 
-    return { perintah: perintah, jual: jual, render: render };
+    return { perintah: function (t) { return perintahStok(t) || perintah(t); }, jual: jual, kulak: kulak, render: render, mulaiLacak: mulaiLacak, menipis: menipis, ketStok: ketStok };
   }
 };

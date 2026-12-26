@@ -18,7 +18,7 @@
   function dataTx(t) { return { tgl: t.tgl, nama: t.nama, tipe: t.tipe, sub: t.sub, jumlah: t.jumlah, t: t.t, w: t.w || 'w-cash', ke: t.ke || '', j: t.j || null }; }
   function dariTx(d) {
     var o = d.data();   // catatan lama (sebelum ada dompet) tidak punya w: dianggap milik Cash
-    return { id: d.id, tgl: String(o.tgl), nama: String(o.nama), tipe: String(o.tipe), sub: String(o.sub), jumlah: Number(o.jumlah), t: Number(o.t) || 0, contoh: false, w: o.w ? String(o.w) : 'w-cash', ke: o.ke ? String(o.ke) : '', j: o.j ? { b: String(o.j.b), q: Number(o.j.q), beli: Number(o.j.beli), jual: Number(o.j.jual) } : null };
+    return { id: d.id, tgl: String(o.tgl), nama: String(o.nama), tipe: String(o.tipe), sub: String(o.sub), jumlah: Number(o.jumlah), t: Number(o.t) || 0, contoh: false, w: o.w ? String(o.w) : 'w-cash', ke: o.ke ? String(o.ke) : '', j: !o.j ? null : o.j.masuk ? { b: String(o.j.b), q: Number(o.j.q), masuk: 1 } : { b: String(o.j.b), q: Number(o.j.q), beli: Number(o.j.beli), jual: Number(o.j.jual) } };
   }
   function kunciDm(d, urut) { return JSON.stringify([d.nama, d.jenis, d.warna, d.saldoAwal, urut]); }
   function dataDm(d, urut) { return { nama: d.nama, jenis: d.jenis, warna: d.warna, saldoAwal: d.saldoAwal, urut: urut }; }
@@ -69,9 +69,10 @@
     return s;
   }
 
-  function dataBrg(b) { return { nama: b.nama, beli: b.beli, jual: b.jual }; }
-  function kunciBrg(b) { return JSON.stringify([b.nama, b.beli, b.jual]); }
-  function dariBrg(doc) { var o = doc.data(); return { id: doc.id, nama: String(o.nama), beli: Number(o.beli) || 0, jual: Number(o.jual) || 0 }; }
+  function angka(v) { return typeof v === 'number' ? v : null; }
+  function dataBrg(b) { return { nama: b.nama, beli: b.beli, jual: b.jual, awal: angka(b.awal), min: angka(b.min) }; }
+  function kunciBrg(b) { return JSON.stringify([b.nama, b.beli, b.jual, angka(b.awal), angka(b.min)]); }
+  function dariBrg(doc) { var o = doc.data(); return { id: doc.id, nama: String(o.nama), beli: Number(o.beli) || 0, jual: Number(o.jual) || 0, awal: angka(o.awal), min: angka(o.min) }; }
 
   function bangun() {
     A.barang = buatSinkron({

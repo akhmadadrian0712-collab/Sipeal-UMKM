@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=5">
+<link rel="stylesheet" href="gaya.css?v=6">
 </head>
 <body>
 <div class="app" id="app" data-view="catat">
@@ -143,6 +143,10 @@
           <label for="bJual">Harga jual (Rp)<input id="bJual" type="text" required></label>
         </div>
         <p class="sec-note" id="bUntung" style="margin:0"></p>
+        <div class="two">
+          <label for="bStok">Stok sekarang<input id="bStok" type="text" inputmode="numeric" placeholder="boleh kosong"></label>
+          <label for="bMin">Ingatkan bila sisa<input id="bMin" type="text" inputmode="numeric"></label>
+        </div>
         <div class="actions">
           <button type="button" class="btn danger" id="bHapus">Hapus</button>
           <span class="spacer"></span>
@@ -157,14 +161,14 @@
   <div class="toast" id="toast" hidden></div>
 </div>
 
-<script src="dagang.js?v=5"></script>
-<script src="barang.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="dagang.js?v=6"></script>
+<script src="barang.js?v=6"></script>
+<script src="app.js?v=6"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5"></script>
-<script src="awan.js?v=5"></script>
+<script src="firebase-config.js?v=6"></script>
+<script src="awan.js?v=6"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

@@ -26,7 +26,7 @@ Settings > Pages > Deploy from a branch > `main` / `(root)`.
 - [x] 1. Pondasi
 - [x] 2. Daftar barang
 - [x] 3. Jual
-- [ ] 4. Kulakan, stok, pengeluaran
+- [x] 4. Kulakan, stok, pengeluaran
 - [ ] 5. Bon
 - [ ] 6. Laporan
 - [ ] 7. Simulasi
