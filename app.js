@@ -334,11 +334,10 @@
         if (lain) chips.push('pindah 100rb ke ' + lain.nama);
         isi = h('div', { class: 'bubble-bot' },
           h('p', { class: 'bot-title', text: 'Catat untuk ' + dm.nama + ' seperti chat.' }),
-          h('p', { text: 'Boleh beberapa sekaligus, nama dulu lalu nominal. Kategori ditebak otomatis dan bisa diubah nanti. Tiap dompet punya catatan dan saldo sendiri.' }),
           h('div', { class: 'chips' }, chips.map(function (c) {
             return h('button', { type: 'button', class: 'chip', text: c, onclick: function () { var f = $('#teks'); f.value = c; f.focus(); segarkanKirim(); } });
           })),
-          h('p', { class: 'sec-note', style: 'margin-top:10px', text: 'Ketik "kemarin" untuk tanggal kemarin, atau pilih tanggal di kiri kolom ketik. "pindah 100rb ke QRIS" memindahkan saldo antar dompet. Mengejar catatan beberapa hari: tulis nama hari atau tanggal (senin, 12/12) di baris sendiri, lalu transaksinya di bawahnya. /saldo 250rb menyesuaikan saldo dengan saldo aslimu. /hapus membatalkan catatan terakhir, /rekap meringkas bulan ini, /impor memindahkan data lama dari file CSV. Tambah barang: barang chiki beli 1500 jual 2000. Jual barang: chiki 3, sabun 1. Belanja stok: kulakan chiki 40 60rb. Koreksi stok: stok chiki 40.' }));
+          h('p', { class: 'sec-note', style: 'margin-top:10px', text: 'Panduan lengkap ada di Pengaturan (ikon roda gigi) → Cara mengetik.' }));
       } else if (m.kind === 'catat') {
         var n = m.items.length;
         isi = h('div', { class: 'bubble-bot' },
@@ -729,10 +728,6 @@
         h('span', { class: 'amt' + (j.masuk ? ' in' : ''), text: j.s })));
     });
     box.append(sec);
-    box.append(h('div', { class: 'sec' },
-      h('div', { class: 'sec-head' }, h('h2', { class: 'sec-title', text: 'Pindahkan data lama' })),
-      h('p', { class: 'sec-note', style: 'margin:0 0 10px', text: 'Punya catatan di Google Sheets atau file CSV? Impor ke dompet ' + dm.nama + '. Kamu bisa melihat hasilnya dulu sebelum disimpan, dan bisa dibatalkan.' }),
-      h('button', { type: 'button', class: 'btn', text: 'Impor dari file CSV', onclick: function () { $('#fileImpor').click(); } })));
     box.scrollTop = top;
   }
   function legendRow(kelas, label, jumlah, pct, plus) {

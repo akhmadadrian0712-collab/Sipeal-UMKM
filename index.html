@@ -13,13 +13,16 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=6">
+<link rel="stylesheet" href="gaya.css?v=7">
 </head>
 <body>
 <div class="app" id="app" data-view="catat">
   <header class="top">
     <div class="brand"><span class="brand-name">Sipeal</span><span class="brand-sub">Usaha</span></div>
-    <div class="top-note" id="akunBox"><span id="akunStatus">Data di perangkat ini</span><button type="button" class="akun-btn" id="akunBtn" hidden></button></div>
+    <div class="top-note"><span id="statusSingkat"></span>
+      <button type="button" class="iconbtn" id="setBuka" aria-label="Pengaturan" title="Pengaturan">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.600 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button></div>
   </header>
 
   <main class="main">
@@ -157,18 +160,65 @@
     </div>
   </div>
 
+  <div class="set-page" id="setPage" role="dialog" aria-modal="true" aria-labelledby="setJudul" hidden>
+    <div class="set-isi">
+      <div class="set-kepala"><button type="button" class="iconbtn" id="setKembali" aria-label="Kembali">←</button><h2 id="setJudul">Pengaturan</h2></div>
+
+      <h3>Akun</h3>
+      <div class="set-kartu" id="akunBox"><p id="akunStatus">Data di perangkat ini</p><button type="button" class="akun-btn" id="akunBtn" hidden></button></div>
+
+      <h3>Tampilan</h3>
+      <div class="set-kartu"><div class="seg" role="group" aria-label="Tema">
+        <button type="button" data-tema="ikut">Ikuti HP</button><button type="button" data-tema="light">Terang</button><button type="button" data-tema="dark">Gelap</button>
+      </div></div>
+
+      <h3>Data</h3>
+      <div class="set-kartu">
+        <button type="button" class="set-baris" id="setImpor"><b>Impor dari file CSV</b><span>Pindahkan data lama ke dompet yang sedang dipilih. Ada pratinjau sebelum disimpan.</span></button>
+        <button type="button" class="set-baris" id="setExcel"><b>Ekspor ke Excel (.xlsx)</b><span>Semua transaksi dan daftar barang.</span></button>
+        <button type="button" class="set-baris" id="setEkspor"><b>Ekspor catatan ke CSV</b><span>Transaksi saja, untuk dipindahkan ke aplikasi lain.</span></button>
+      </div>
+
+      <h3>Bantuan</h3>
+      <div class="set-kartu">
+        <details><summary>Cara mengetik</summary>
+          <ul>
+            <li>Nama dulu, lalu nominal. Boleh beberapa sekaligus.</li>
+            <li><code>chiki 3, sabun 1</code> jual barang</li>
+            <li><code>kulakan chiki 40 60rb</code> belanja stok</li>
+            <li><code>stok chiki 25</code> koreksi stok</li>
+            <li><code>barang chiki beli 1500 jual 2000</code> tambah barang</li>
+            <li><code>plastik 10rb</code> biaya</li>
+            <li><code>pindah 100rb ke QRIS</code> pindah saldo</li>
+            <li><code>/saldo 250rb</code> sesuaikan saldo</li>
+            <li><code>/rekap</code> ringkasan bulan ini</li>
+            <li><code>/hapus</code> hapus catatan terakhir</li>
+            <li><code>/impor</code> pindahkan data dari file CSV</li>
+            <li><code>kemarin plastik 10rb</code> catat untuk kemarin, atau pilih tanggal di kiri kolom ketik</li>
+            <li>Beberapa hari: tulis hari atau tanggal (senin, 12/12) di baris sendiri, lalu transaksinya di bawahnya</li>
+          </ul>
+        </details>
+      </div>
+
+      <h3>Tentang</h3>
+      <div class="set-kartu"><p><b>Sipeal Usaha</b><br>Pencatat keuangan usaha dagang kecil.</p></div>
+    </div>
+  </div>
+
   <input type="file" id="fileImpor" accept=".csv,text/csv,text/plain" hidden>
   <div class="toast" id="toast" hidden></div>
 </div>
 
-<script src="dagang.js?v=6"></script>
-<script src="barang.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="dagang.js?v=7"></script>
+<script src="barang.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="excel.js?v=7"></script>
+<script src="pengaturan.js?v=7"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=6"></script>
-<script src="awan.js?v=6"></script>
+<script src="firebase-config.js?v=7"></script>
+<script src="awan.js?v=7"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

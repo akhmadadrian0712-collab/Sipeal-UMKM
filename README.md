@@ -9,6 +9,8 @@ Pencatat keuangan untuk usaha dagang kecil (toko kelontong, grosir jajan). Dikem
 | `app.js` | inti: dompet, chat, ringkasan, analisis |
 | `dagang.js` | modul Dagang: kategori, kata kunci, dompet awal, contoh |
 | `barang.js` | modul Dagang: daftar barang |
+| `pengaturan.js` | halaman Pengaturan: akun, tema, impor/ekspor |
+| `excel.js` | pembuat file .xlsx |
 | `awan.js` | login dan sinkron akun |
 | `firebase-config.js`, `firestore.rules` | pengaturan Firebase |
 
