@@ -12,6 +12,7 @@ Pencatat keuangan untuk usaha dagang kecil (toko kelontong, grosir jajan). Dikem
 | `pengaturan.js` | halaman Pengaturan: akun, tema, impor/ekspor |
 | `excel.js` | pembuat file .xlsx |
 | `bon.js` | modul Dagang: bon pelanggan |
+| `laporan.js` | laba rugi dan barang terlaris |
 | `awan.js` | login dan sinkron akun |
 | `firebase-config.js`, `firestore.rules` | pengaturan Firebase |
 
@@ -31,5 +32,5 @@ Settings > Pages > Deploy from a branch > `main` / `(root)`.
 - [x] 3. Jual
 - [x] 4. Kulakan, stok, pengeluaran
 - [x] 5. Bon
-- [ ] 6. Laporan
+- [x] 6. Laporan
 - [ ] 7. Simulasi

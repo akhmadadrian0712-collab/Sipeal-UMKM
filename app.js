@@ -657,7 +657,8 @@
             h('div', {}, h('small', { text: 'Omzet barang' }), h('b', { text: rp(r.omzet) })),
             h('div', {}, h('small', { text: 'Modal' }), h('b', { text: rp(r.omzet - r.untung) })),
             h('div', {}, h('small', { text: r.untung < 0 ? 'Rugi' : 'Untung' }), h('b', { text: rp(r.untung) }))));
-      }));
+      }),
+      h('button', { type: 'button', class: 'btn primary', style: 'margin-top:10px', text: 'Lihat laporan laba rugi', onclick: function () { window.SipealLaporan.buka(); } }));
   }
   function renderRingkasan() {
     var box = $('#ringkasan'), top = box.scrollTop, wid = idLingkup(), semua = wid === null, dm = dompetAktif(), r = hitungBulan(state.bulan, wid), sekarang = hariIni().slice(0, 7);

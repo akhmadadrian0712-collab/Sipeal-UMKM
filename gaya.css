@@ -371,3 +371,16 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
 .bon-nama { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .bon-orang .rows { margin: 8px 0; }
 .bon-kanan { display: flex; align-items: center; gap: 10px; }
+
+/* Laporan */
+.lap-baris { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.lap-baris:first-child { border-top: 0; }
+.lap-baris span { min-width: 0; overflow-wrap: anywhere; }
+.lap-baris b { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.lap-baris small { display: block; color: var(--muted); font-size: 12.5px; }
+.lap-baris.tebal span, .lap-baris.tebal b { font-weight: 700; }
+.lap-baris.total { font-size: 17px; color: var(--in); }
+.lap-baris.total b { font-family: var(--font-display); font-weight: 800; }
+.lap-baris.total.rugi { color: var(--danger); }
+.lap-unduh { margin-top: 18px; width: 100%; }
+#lapMaju:disabled { opacity: .35; }

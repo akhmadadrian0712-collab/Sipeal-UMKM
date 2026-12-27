@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=8">
+<link rel="stylesheet" href="gaya.css?v=9">
 </head>
 <body>
 <div class="app" id="app" data-view="catat">
@@ -226,21 +226,32 @@
     </div>
   </div>
 
+  <div class="set-page" id="lapPage" role="dialog" aria-modal="true" aria-labelledby="lapJudul" hidden>
+    <div class="set-isi">
+      <div class="set-kepala"><button type="button" class="iconbtn" id="lapKembali" aria-label="Kembali">←</button><h2 id="lapJudul">Laporan</h2></div>
+      <div class="seg" role="group" aria-label="Periode"><button type="button" data-lap="hari">Harian</button><button type="button" data-lap="bulan">Bulanan</button></div>
+      <div class="monthnav"><button type="button" class="iconbtn" id="lapMundur" aria-label="Sebelumnya">‹</button><div class="label" id="lapPeriode"></div><button type="button" class="iconbtn" id="lapMaju" aria-label="Berikutnya">›</button></div>
+      <div id="lapIsi"></div>
+      <button type="button" class="btn primary lap-unduh" id="lapExcel">Unduh laporan (Excel)</button>
+    </div>
+  </div>
+
   <input type="file" id="fileImpor" accept=".csv,text/csv,text/plain" hidden>
   <div class="toast" id="toast" hidden></div>
 </div>
 
-<script src="dagang.js?v=8"></script>
-<script src="barang.js?v=8"></script>
-<script src="bon.js?v=8"></script>
-<script src="app.js?v=8"></script>
-<script src="excel.js?v=8"></script>
-<script src="pengaturan.js?v=8"></script>
+<script src="dagang.js?v=9"></script>
+<script src="barang.js?v=9"></script>
+<script src="bon.js?v=9"></script>
+<script src="app.js?v=9"></script>
+<script src="excel.js?v=9"></script>
+<script src="pengaturan.js?v=9"></script>
+<script src="laporan.js?v=9"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=8"></script>
-<script src="awan.js?v=8"></script>
+<script src="firebase-config.js?v=9"></script>
+<script src="awan.js?v=9"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
