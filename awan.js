@@ -70,9 +70,9 @@
   }
 
   function angka(v) { return typeof v === 'number' ? v : null; }
-  function dataBrg(b) { return { nama: b.nama, beli: b.beli, jual: b.jual, awal: angka(b.awal), min: angka(b.min) }; }
-  function kunciBrg(b) { return JSON.stringify([b.nama, b.beli, b.jual, angka(b.awal), angka(b.min)]); }
-  function dariBrg(doc) { var o = doc.data(); return { id: doc.id, nama: String(o.nama), beli: Number(o.beli) || 0, jual: Number(o.jual) || 0, awal: angka(o.awal), min: angka(o.min) }; }
+  function dataBrg(b) { return { nama: b.nama, beli: b.beli, jual: b.jual, awal: angka(b.awal), min: angka(b.min), isi: b.isi || null }; }
+  function kunciBrg(b) { return JSON.stringify([b.nama, b.beli, b.jual, angka(b.awal), angka(b.min), b.isi || null]); }
+  function dariBrg(doc) { var o = doc.data(); return { id: doc.id, nama: String(o.nama), beli: Number(o.beli) || 0, jual: Number(o.jual) || 0, awal: angka(o.awal), min: angka(o.min), isi: o.isi || null }; }
 
   function dataBon(b) { return { tgl: b.tgl, t: b.t, nama: b.nama, ket: b.ket || '', jumlah: b.jumlah, w: b.w, j: b.j || null }; }
   function kunciBon(b) { return JSON.stringify([b.tgl, b.nama, b.ket || '', b.jumlah, b.w, b.j || '']); }

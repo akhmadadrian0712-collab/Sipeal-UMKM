@@ -52,24 +52,52 @@ window.SipealBarang = {
       return balas.join('\n');
     }
 
-    /* "kulakan chiki 40 60rb" (jumlah, lalu total bayar). Tanpa total: dipakai harga beli di daftar. */
+    /* "kulakan chiki 40 60rb"            40 satuan, total bayar 60rb
+       "kulakan chiki 2 dus isi 40 120rb" 2 dus, isi 40 per dus, total bayar 120rb (isi diingat, lain kali boleh dihilangkan)
+       Barang baru: tambahkan "jual 2000" di belakang. Harga beli per satuan = total bayar / jumlah satuan. */
+    var KEMASAN = { dus: 'dus', kardus: 'dus', karton: 'dus', box: 'dus', pak: 'pak', pack: 'pak', bal: 'bal', renteng: 'renteng', rtg: 'renteng', slop: 'slop', krat: 'krat', ikat: 'ikat', karung: 'karung', sak: 'karung', lusin: 'lusin', kodi: 'kodi' };
+    var ISI_TETAP = { lusin: 12, kodi: 20 };
+    var UNIT = Object.keys(KEMASAN).join('|');
+    var RINCI = new RegExp('^(\\d{1,4})(?: ?(pcs|biji|buah|' + UNIT + ')(?![a-z]))?(?: (?:isi|@) ?(\\d{1,4}))?(?: (?:total |harga )?(?:rp ?)?(\\d[\\d.,]*(?: ?(?:rb|ribu|k|jt|juta))?))?$');
     function kulak(teks) {
       if (!/^\s*kulak(an)?\s/i.test(teks)) return null;
-      var hasil = [], asing = null, salah = false, dicoba = false;
+      var hasil = [], galat = null, salah = false, dicoba = false;
       pisah(teks).forEach(function (s) {
         s = s.replace(/^kulak(an)? /, '');
-        var b = awalan(s), r = b ? s.slice(kunci(b.nama).length + 1) : '';
-        var m = b && /^(\d{1,4})(?: ?(?:pcs|biji|buah))?(?: (?:rp ?)?(\d[\d.,]*(?: ?(?:rb|ribu|k|jt|juta))?))?$/.exec(r);
-        var total = m && (m[2] ? harga(m[2]) : +m[1] * b.beli);
-        if (m && +m[1] > 0 && total > 0 && (!m[2] || total >= 100)) { dicoba = true; hasil.push({ b: b, q: +m[1], total: total }); return; }
-        salah = true;
-        if (b && /^\d+(?!\d|[.,]| ?(rb|ribu|k|jt|juta)\b)/.test(r)) dicoba = true;
-        var x = !b && /^([a-z].*?) (?:\d{1,2}|\d{1,4} \d.*)$/.exec(s);
-        if (x && !asing) asing = x[1];
+        var jualBaru = null, x = / jual (?:rp ?)?(\d[\d.,]*(?: ?(?:rb|ribu|k|jt|juta))?)$/.exec(s);
+        if (x) { jualBaru = harga(x[1]); s = s.slice(0, x.index); }
+        var b = awalan(s), nama = b ? b.nama : '', r = b ? s.slice(kunci(b.nama).length + 1) : '', baru = false;
+        if (!b) {
+          x = new RegExp('^([a-z].*?) (\\d{1,4}(?: ?(?:pcs|biji|buah|' + UNIT + ')(?![a-z]).*| \\d.*))$').exec(s);
+          if (x) { nama = x[1]; r = x[2]; baru = true; }
+        }
+        var m = nama && RINCI.exec(r);
+        if (!m) {
+          salah = true;
+          if (b && /^\d+(?!\d|[.,]| ?(rb|ribu|k|jt|juta)\b)/.test(r)) dicoba = true;
+          return;
+        }
+        var unit = KEMASAN[m[2]] || null, isi = 1;
+        if (unit) {
+          isi = +m[3] || ISI_TETAP[unit] || (b && b.isi && b.isi[unit]) || 0;
+          if (!isi) {
+            galat = galat || 'Belum dicatat: 1 ' + unit + ' ' + nama + ' isi berapa?\nContoh: kulakan ' + nama + ' ' + m[1] + ' ' + unit + ' isi 40 ' + (m[4] || '60rb') + (baru ? ' jual 2000' : '') + '\nCukup sekali, lain kali isinya diingat.';
+            salah = true; return;
+          }
+        }
+        var q = +m[1] * isi, total = m[4] ? harga(m[4]) : (b ? q * b.beli : null);
+        if (baru && (jualBaru === null || !total)) {
+          galat = galat || 'Belum dicatat: "' + nama + '" belum ada di daftar barang.\nTulis total bayar dan harga jual satuannya, contoh:\nkulakan ' + nama + ' 1 dus isi 40 60rb jual 2000';
+          salah = true; return;
+        }
+        if (!(q > 0) || !(total > 0) || (m[4] && total < 100)) { salah = true; dicoba = true; return; }
+        dicoba = true;
+        if (baru) b = { id: A.newId('b'), nama: nama.slice(0, 60), beli: Math.round(total / q), jual: jualBaru };
+        hasil.push({ b: b, q: q, total: total, baru: baru, jual: jualBaru, unit: unit, n: +m[1], isi: isi });
       });
       if (hasil.length && !salah) return { baris: hasil };
-      if (asing) return { galat: 'Belum dicatat: "' + asing + '" tidak ada di daftar barang.\nTambah dulu, contoh: barang ' + asing + ' beli 1500 jual 2000' };
-      if (dicoba) return { galat: 'Belum dicatat: ada bagian yang tidak terbaca.\nContoh: kulakan chiki 40 60rb, sabun 10 30rb\nJumlah dihitung per satuan yang dijual.' };
+      if (galat) return { galat: galat };
+      if (dicoba) return { galat: 'Belum dicatat: ada bagian yang tidak terbaca.\nContoh: kulakan chiki 2 dus isi 40 120rb\natau: kulakan chiki 40 60rb, sabun 10 30rb' };
       return null;
     }
 

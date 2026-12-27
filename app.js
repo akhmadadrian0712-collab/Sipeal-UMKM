@@ -398,11 +398,15 @@
     var items = [], ids = [], catatan = [];
     baris.forEach(function (x) {
       var satuan = Math.round(x.total / x.q);
+      if (x.baru) { state.barang.push(x.b); catatan.push('Barang baru ditambah: ' + x.b.nama + ' · jual ' + rp(x.b.jual)); }
+      else if (x.jual !== null && x.jual !== x.b.jual) { catatan.push('Harga jual ' + x.b.nama + ': ' + rp(x.b.jual) + ' → ' + rp(x.jual)); x.b.jual = x.jual; }
+      if (x.unit) { x.b.isi = Object.assign({}, x.b.isi); x.b.isi[x.unit] = x.isi; catatan.push(x.n + ' ' + x.unit + ' × isi ' + x.isi + ' = ' + x.q + ' satuan, modal ' + rp(satuan) + ' per satuan'); }
+      if (satuan >= x.b.jual) catatan.push('Perhatian: modal ' + x.b.nama + ' ' + rp(satuan) + ' tidak lebih murah dari harga jual ' + rp(x.b.jual));
       modulBarang.mulaiLacak(x.b);
       var tx = buatTx({ tgl: tgl, nama: 'Kulakan ' + x.b.nama, tipe: 'Pengeluaran', sub: 'Kulakan', jumlah: x.total, w: dm.id, j: { b: x.b.id, q: x.q, masuk: 1 } });
       state.tx.push(tx); ids.push(tx.id);
       items.push({ nama: tx.nama + ' × ' + x.q, tipe: tx.tipe, sub: tx.sub, jumlah: tx.jumlah, tgl: tgl });
-      if (satuan !== x.b.beli) { catatan.push('Harga beli ' + x.b.nama + ': ' + rp(x.b.beli) + ' → ' + rp(satuan) + (satuan >= x.b.jual ? ' (harga jual perlu dinaikkan)' : '')); x.b.beli = satuan; }
+      if (satuan !== x.b.beli) { catatan.push('Harga beli ' + x.b.nama + ': ' + rp(x.b.beli) + ' → ' + rp(satuan)); x.b.beli = satuan; }
       catatan.push(x.b.nama + ' · ' + modulBarang.ketStok(x.b));
     });
     pesanBot({ kind: 'catat', items: items, ids: ids, gagal: [], tgl: tgl, batal: false, catatan: catatan });
@@ -1259,7 +1263,7 @@
     return {
       dompet: o.dompet.map(function (d) { wajib(d && typeof d.nama === 'string'); id(d.id); return rapikanDompet(d); }),
       tx: o.tx.map(function (t) { wajib(t && (TIPE[t.tipe] || t.tipe === 'Transfer')); return { id: id(t.id), tgl: tgl(t.tgl), nama: teks(t.nama), tipe: t.tipe, sub: teks(t.sub), jumlah: angka(t.jumlah), t: angka(t.t), contoh: false, w: id(t.w), ke: teks(t.ke), bon: teks(t.bon), j: jual(t.j) }; }),
-      barang: o.barang.map(function (b) { wajib(b); var x = { id: id(b.id), nama: teks(b.nama), beli: angka(b.beli), jual: angka(b.jual) }; wajib(x.nama); if (typeof b.awal === 'number') x.awal = angka(b.awal); if (typeof b.min === 'number') x.min = angka(b.min); return x; }),
+      barang: o.barang.map(function (b) { wajib(b); var x = { id: id(b.id), nama: teks(b.nama), beli: angka(b.beli), jual: angka(b.jual) }; wajib(x.nama); if (typeof b.awal === 'number') x.awal = angka(b.awal); if (typeof b.min === 'number') x.min = angka(b.min); if (b.isi) { x.isi = {}; Object.keys(b.isi).forEach(function (k) { x.isi[teks(k)] = angka(b.isi[k]); }); } return x; }),
       bon: o.bon.map(function (b) { wajib(b); return { id: id(b.id), tgl: tgl(b.tgl), t: angka(b.t), nama: teks(b.nama), ket: teks(b.ket), jumlah: angka(b.jumlah), w: id(b.w), j: jual(b.j) }; })
     };
   }

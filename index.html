@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=11">
+<link rel="stylesheet" href="gaya.css?v=12">
 </head>
 <body>
 <div class="app" id="app" data-view="catat">
@@ -222,7 +222,9 @@
           <ul>
             <li>Nama dulu, lalu nominal. Boleh beberapa sekaligus.</li>
             <li><code>chiki 3, sabun 1</code> jual barang</li>
-            <li><code>kulakan chiki 40 60rb</code> belanja stok</li>
+            <li><code>kulakan chiki 40 60rb</code> belanja 40 satuan, total 60rb</li>
+            <li><code>kulakan chiki 2 dus isi 40 120rb</code> belanja per dus, harga satuan dihitung otomatis</li>
+            <li><code>kulakan permen 1 dus isi 100 30rb jual 500</code> sekalian menambah barang baru</li>
             <li><code>stok chiki 25</code> koreksi stok</li>
             <li><code>barang chiki beli 1500 jual 2000</code> tambah barang</li>
             <li><code>bon Bu Sri 15rb</code> atau <code>bon Bu Sri chiki 3</code> pelanggan utang</li>
@@ -259,19 +261,19 @@
   <div class="toast" id="toast" hidden></div>
 </div>
 
-<script src="dagang.js?v=11"></script>
-<script src="barang.js?v=11"></script>
-<script src="bon.js?v=11"></script>
-<script src="cepat.js?v=11"></script>
-<script src="app.js?v=11"></script>
-<script src="excel.js?v=11"></script>
-<script src="pengaturan.js?v=11"></script>
-<script src="laporan.js?v=11"></script>
+<script src="dagang.js?v=12"></script>
+<script src="barang.js?v=12"></script>
+<script src="bon.js?v=12"></script>
+<script src="cepat.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="excel.js?v=12"></script>
+<script src="pengaturan.js?v=12"></script>
+<script src="laporan.js?v=12"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=11"></script>
-<script src="awan.js?v=11"></script>
+<script src="firebase-config.js?v=12"></script>
+<script src="awan.js?v=12"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
