@@ -108,13 +108,59 @@ window.SipealRekap = function (state) {
     return [{ tgl: t.tgl }, t.nama, t.tipe, t.sub, t.jumlah, dompet[w(t)], dompet[t.ke] || '', t.j ? t.j.q : ''];
   }));
 
+  /* Lembar dengan menu pilihan jenis. Pakai rumus INDEX/MATCH supaya jalan di Excel lama, HP, dan Google Sheets. */
+  function lembarPilih() {
+    var n = tx.length, awal = 8, akhir = awal + n - 1;
+    var opsi = ['Semua'];
+    kelompok(tx, function (t) { return t.tipe; }).forEach(function (g) {
+      opsi.push(g.nama);
+      kelompok(g.isi, function (t) { return t.sub; }).forEach(function (s) { opsi.push(g.nama + ' · ' + s.nama); });
+    });
+    function dari(k) { return "'Semua Transaksi'!$" + k + '$2:$' + k + '$' + (n + 1); }
+    function kol(k) { return k + awal + ':' + k + akhir; }
+    function total(tipe) { return tipe.map(function (t) { return 'SUMIF(' + kol('C') + ',"' + t + '",' + kol('F') + ')'; }).join('+'); }
+    function nilai(tipe) { return jumlahkan(tx, function (t) { return tipe.indexOf(t.tipe) >= 0 ? t.jumlah : 0; }); }
+    var keluar = ['Pengeluaran', 'Tagihan', 'Tabungan'];
+    var baris = [
+      ['Pilih jenis ▸', { v: 'Semua', gaya: 'pilih' }, 'klik kotak kuning, lalu pilih'],
+      ['Jumlah transaksi', { f: 'H' + akhir, v: n }],
+      ['Total masuk', { f: total(['Pemasukan']), v: nilai(['Pemasukan']) }],
+      ['Total keluar', { f: total(keluar), v: nilai(keluar) }],
+      ['Total pindah dompet', { f: total(['Transfer']), v: nilai(['Transfer']) }],
+      [],
+      { gaya: 'kepala', sel: ['tanggal', 'nama', 'jenis', 'kategori', 'metode', 'jumlah'] }
+    ];
+    tx.forEach(function (t, i) {
+      var r = awal + i, s = i + 2, k = i + 1;
+      var cari = 'MATCH(' + k + ',$H$' + awal + ':$H$' + akhir + ',0)';
+      function ambil(k2, v) { return { f: 'IFERROR(INDEX(' + dari(k2) + ',' + cari + '),"")', v: v }; }
+      var tanggal = ambil('A', Date.parse(t.tgl + 'T00:00:00Z') / 86400000 + 25569); tanggal.tanggal = true;
+      var metodenya = 'INDEX(' + dari('F') + ',' + cari + ')&IF(INDEX(' + dari('G') + ',' + cari + ')&""="",""," → "&INDEX(' + dari('G') + ',' + cari + '))';
+      /* kolom H (tersembunyi): nomor urut baris yang cocok dengan pilihan */
+      var sumber = "'Semua Transaksi'!";
+      var cocok = 'OR($B$1="Semua",$B$1=' + sumber + 'C' + s + ',$B$1=' + sumber + 'C' + s + '&" · "&' + sumber + 'D' + s + ')';
+      baris.push([tanggal, ambil('B', t.nama), ambil('C', t.tipe), ambil('D', t.sub),
+        { f: 'IFERROR(' + metodenya + ',"")', v: dompet[w(t)] + (dompet[t.ke] ? ' → ' + dompet[t.ke] : '') },
+        ambil('E', t.jumlah), '', { f: 'N(H' + (r - 1) + ')+IF(' + cocok + ',1,0)', v: k }]);
+    });
+    /* daftar pilihan disimpan di kolom J (tersembunyi) */
+    opsi.forEach(function (o, i) {
+      while (baris.length <= i) baris.push([]);
+      var sel = Array.isArray(baris[i]) ? baris[i] : baris[i].sel;
+      while (sel.length < 9) sel.push('');
+      sel[9] = o;
+    });
+    return { nama: 'Pilih Jenis', lebar: [22, 30, 28, 18, 22, 14, 3, 0, 3, 0], baris: baris, beku: 1, pilihan: { sel: 'B1', dari: '$J$1:$J$' + opsi.length } };
+  }
+
   return [
     { nama: 'Ringkasan', lebar: [34, 14, 14, 14, 14], baris: ringkas },
+  ].concat(tx.length ? [lembarPilih()] : [], [
     { nama: 'Per Jenis', lebar: [14, 30, 18, 22, 14], baris: jenis },
     { nama: 'Per Metode', lebar: [14, 30, 14, 18, 14, 14], baris: metode },
     { nama: 'Rekap Barang', lebar: [28, 10, 14, 15, 13, 10, 17, 15], baris: rekap, filter: false },
     { nama: 'Rincian Barang', lebar: [14, 12, 20, 10, 13, 13, 13, 13, 13], baris: rinci },
     { nama: 'Bon', lebar: [14, 30, 14, 14], baris: utang },
     { nama: 'Semua Transaksi', lebar: [12, 30, 13, 17, 13, 14, 14, 7], baris: semua, filter: true }
-  ];
+  ]);
 };
