@@ -439,7 +439,11 @@
 
     if (low.indexOf('/hapus') === 0) {
       var terakhir = state.tx.filter(function (t) { return dalamLingkup(t, dm.id); }).sort(function (a, b) { return b.t - a.t; })[0];
-      if (!terakhir) pesanTeks('Belum ada catatan untuk dihapus.');
+      var bonAkhir = state.bon.filter(function (b) { return dw(b) === dm.id; }).sort(function (a, b) { return b.t - a.t; })[0];
+      if (bonAkhir && (!terakhir || bonAkhir.t > terakhir.t)) {
+        state.bon = state.bon.filter(function (b) { return b.id !== bonAkhir.id; });
+        pesanTeks('Dihapus: bon ' + bonAkhir.nama + ' ' + rp(bonAkhir.jumlah) + ' (' + labelPendek(bonAkhir.tgl) + ')');
+      } else if (!terakhir) pesanTeks('Belum ada catatan untuk dihapus.');
       else {
         state.tx = state.tx.filter(function (t) { return t.id !== terakhir.id; });
         pesanTeks('Dihapus: ' + terakhir.nama + ' ' + rp(terakhir.jumlah) + ' (' + labelPendek(terakhir.tgl) + ')');
@@ -1201,6 +1205,9 @@
   function hapusDompet() {
     var d = dompetById(state.editD);
     if (!d || state.dompet.length <= 1) return;
+    if (state.tx.some(function (t) { return (t.w === d.id || t.ke === d.id) && (t.j || t.bon); }) || state.bon.some(function (b) { return b.w === d.id; })) {
+      toast('Tidak bisa dihapus: dompet ini berisi penjualan, stok, atau bon'); return;
+    }
     if (!hapusDSiap) {
       hapusDSiap = true;
       var n = state.tx.filter(function (t) { return t.w === d.id || t.ke === d.id; }).length, b = $('#dHapus');

@@ -31,7 +31,7 @@ window.SipealBarang = {
     function menipis(b) { var s = stok(b); return s !== null && s <= batas(b); }
     function setStok(b, n) { b.awal = n - gerak(b.id); }
     function mulaiLacak(b) { if (typeof b.awal !== 'number') setStok(b, 0); }   // penjualan sebelum stok dicatat tidak ikut dikurangkan
-    function ketStok(b) { var s = stok(b); return s === null ? 'stok belum diisi' : (menipis(b) ? 'stok menipis: ' : 'stok ') + s; }
+    function ketStok(b) { var s = stok(b); return s === null ? 'stok belum diisi' : s < 0 ? 'stok minus ' + (-s) + ' (ada kulakan yang belum dicatat?)' : (menipis(b) ? 'stok menipis: ' : 'stok ') + s; }
     function pisah(teks) { return teks.split(/\n|;|,(?!\d)|(?<!\d),|\s+dan\s+/i).map(kunci).filter(Boolean); }
     function namaTerurut() { return state.barang.slice().sort(function (a, b) { return b.nama.length - a.nama.length; }); }
     function awalan(s) { return namaTerurut().filter(function (b) { return s.indexOf(kunci(b.nama) + ' ') === 0; })[0] || null; }

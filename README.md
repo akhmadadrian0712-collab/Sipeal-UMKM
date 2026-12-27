@@ -33,4 +33,4 @@ Settings > Pages > Deploy from a branch > `main` / `(root)`.
 - [x] 4. Kulakan, stok, pengeluaran
 - [x] 5. Bon
 - [x] 6. Laporan
-- [ ] 7. Simulasi
+- [x] 7. Simulasi (7 hari; belum diuji di toko sungguhan)

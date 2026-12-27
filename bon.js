@@ -92,7 +92,7 @@ window.SipealBon = {
       if (!daftar.length) { el.append(h('div', { class: 'empty', text: 'Belum ada bon. Ketik di Catat: bon Bu Sri 15rb' })); return; }
       daftar.forEach(function (o) {
         var d = h('details', { class: 'bon-orang' },
-          h('summary', {}, h('span', { class: 'bon-nama', text: o.nama }), h('span', { class: 'amt' + (o.sisa > 0 ? '' : ' in'), text: o.sisa > 0 ? rp(o.sisa) : 'Lunas' })),
+          h('summary', {}, h('span', { class: 'bon-nama', text: o.nama }), h('span', { class: 'amt' + (o.sisa > 0 ? '' : ' in'), text: o.sisa > 0 ? rp(o.sisa) : o.sisa < 0 ? 'Lebih bayar ' + rp(-o.sisa) : 'Lunas' })),
           h('ul', { class: 'rows' }, o.riwayat.sort(function (a, b) { return (b.bon || b.tx).t - (a.bon || a.tx).t; }).map(function (r) {
             var x = r.bon || r.tx;
             return h('li', { class: 'row ' + (r.bon ? 't-Tagihan' : 't-Pemasukan') }, h('span', { class: 'dot t' }),
