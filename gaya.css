@@ -384,3 +384,19 @@ textarea.field { height: 44px; min-height: 44px; max-height: 132px; padding: 11p
 .lap-baris.total.rugi { color: var(--danger); }
 .lap-unduh { margin-top: 18px; width: 100%; }
 #lapMaju:disabled { opacity: .35; }
+
+/* Jual cepat */
+.cepat-btn { flex: none; margin: 8px 0 0; min-height: 40px; border-radius: 20px; border: 1px solid var(--akun); background: var(--akun-soft); color: var(--akun); font-weight: 600; font-size: 14px; }
+.c-sheet { display: flex; flex-direction: column; gap: 10px; height: 88%; overflow: hidden; }
+.c-sheet .field { flex: none; }
+.c-kepala { display: flex; align-items: center; gap: 14px; }
+.c-kepala h2 { flex: 1; margin: 0; }
+#cDaftar { flex: 1; min-height: 0; overflow-y: auto; }
+.c-baris { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 6px 0; }
+.c-baris.dipilih { background: var(--akun-soft); }
+.c-nama { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 6px 4px; overflow-wrap: anywhere; }
+.c-nama b { display: block; }
+.c-nama small { display: block; color: var(--muted); }
+.c-jumlah { min-width: 26px; text-align: center; font-weight: 700; }
+.c-total { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.c-sheet .btn { flex: none; }

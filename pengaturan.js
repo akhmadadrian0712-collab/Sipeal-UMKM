@@ -81,4 +81,25 @@
     unduh(new Blob(['\ufeff' + [KEPALA].concat(tx).map(function (r) { return r.map(sel).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'csv');
     S.toast(tx.length + ' catatan diekspor');
   });
+
+  /* Cadangan penuh (JSON) */
+  $('#setCadang').addEventListener('click', function () {
+    unduh(new Blob([JSON.stringify(S.cadangan())], { type: 'application/json' }), 'json');
+    S.toast('Cadangan diunduh. Simpan file-nya di tempat aman.');
+  });
+  $('#setPulih').addEventListener('click', function () { $('#filePulih').click(); });
+  $('#filePulih').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { S.toast('File terlalu besar'); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var d;
+      try { d = S.bacaCadangan(JSON.parse(rd.result)); }
+      catch (err) { S.toast('Bukan file cadangan Sipeal Usaha, atau file rusak'); return; }
+      if (!window.confirm('Ganti SEMUA data sekarang dengan isi cadangan?\n\nIsi file: ' + d.tx.length + ' transaksi, ' + d.barang.length + ' barang, ' + d.bon.length + ' bon.\nData sekarang akan hilang. Cadangkan dulu kalau masih diperlukan.')) return;
+      S.pulihkan(d); tutup(); S.toast('Data dipulihkan');
+    };
+    rd.readAsText(f);
+  });
 })();

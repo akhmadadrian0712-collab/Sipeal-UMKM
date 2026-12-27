@@ -1246,6 +1246,43 @@
   }
 
   var modulBarang, modulBon;
+
+  /* Pulihkan cadangan: setiap isian diperiksa dulu; satu saja rusak, tidak ada data yang diganti */
+  function bacaCadangan(o) {
+    function wajib(ok) { if (!ok) throw new Error('rusak'); }
+    function id(v) { wajib(typeof v === 'string' && v && v.indexOf('/') < 0 && v.length < 100); return v; }
+    function teks(v) { wajib(v === undefined || v === null || typeof v === 'string'); return v ? v.slice(0, 120) : ''; }
+    function angka(v) { wajib(typeof v === 'number' && isFinite(v)); return v; }
+    function tgl(v) { wajib(typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)); return v; }
+    function jual(j) { return !j ? null : j.masuk ? { b: id(j.b), q: angka(j.q), masuk: 1 } : { b: id(j.b), q: angka(j.q), beli: angka(j.beli), jual: angka(j.jual) }; }
+    wajib(o && o.app === 'sipeal-umkm' && Array.isArray(o.dompet) && o.dompet.length && Array.isArray(o.tx) && Array.isArray(o.barang) && Array.isArray(o.bon));
+    return {
+      dompet: o.dompet.map(function (d) { wajib(d && typeof d.nama === 'string'); id(d.id); return rapikanDompet(d); }),
+      tx: o.tx.map(function (t) { wajib(t && (TIPE[t.tipe] || t.tipe === 'Transfer')); return { id: id(t.id), tgl: tgl(t.tgl), nama: teks(t.nama), tipe: t.tipe, sub: teks(t.sub), jumlah: angka(t.jumlah), t: angka(t.t), contoh: false, w: id(t.w), ke: teks(t.ke), bon: teks(t.bon), j: jual(t.j) }; }),
+      barang: o.barang.map(function (b) { wajib(b); var x = { id: id(b.id), nama: teks(b.nama), beli: angka(b.beli), jual: angka(b.jual) }; wajib(x.nama); if (typeof b.awal === 'number') x.awal = angka(b.awal); if (typeof b.min === 'number') x.min = angka(b.min); return x; }),
+      bon: o.bon.map(function (b) { wajib(b); return { id: id(b.id), tgl: tgl(b.tgl), t: angka(b.t), nama: teks(b.nama), ket: teks(b.ket), jumlah: angka(b.jumlah), w: id(b.w), j: jual(b.j) }; })
+    };
+  }
+  function cadangan() {
+    return { app: 'sipeal-umkm', v: 1, dibuat: new Date().toISOString(), dompet: state.dompet, tx: state.tx.filter(function (t) { return !t.contoh; }), barang: state.barang, bon: state.bon };
+  }
+  function pulihkan(d) {
+    state.dompet = d.dompet; state.tx = d.tx; state.barang = d.barang; state.bon = d.bon;
+    state.chats = {}; state.contoh = false; state.nol = {}; state.aktif = state.dompet[0].id; state.lingkup = 'dompet'; state.bulan = hariIni().slice(0, 7);
+    modulCepat.reset(); state.pasti = true; simpan(); renderAll();
+  }
+  var modulCepat;
+  function catatCepat(keranjang, pelanggan) {
+    var dm = dompetAktif(), tgl = $('#tgl').value || hariIni();
+    if (pelanggan) {
+      var nama = judul(pelanggan);
+      var lama = state.bon.filter(function (b) { return b.nama.toLowerCase() === nama.toLowerCase(); })[0];
+      if (lama) nama = lama.nama;
+      catatBon([{ barang: keranjang, bon: keranjang.map(function (x) { return { nama: nama, ket: x.b.nama + ' × ' + x.q, jumlah: x.q * x.b.jual, j: { b: x.b.id, q: x.q, beli: x.b.beli, jual: x.b.jual } }; }) }], dm, tgl);
+    } else catatJual(keranjang, dm, tgl);
+    var ym = tgl.slice(0, 7); if (ym === hariIni().slice(0, 7)) state.bulan = ym;
+    state.pasti = true; simpan(); renderAll(); toast(pelanggan ? 'Bon tercatat' : 'Penjualan tersimpan');
+  }
   function isiChat(teks) { var f = $('#teks'); pilihTampilan('catat'); f.value = teks; f.focus(); segarkanKirim(); }
   function mulai() {
     modulBarang = window.SipealBarang.pasang({ h: h, $: $, rp: rp, state: state, newId: newId, simpan: simpan, toast: toast, bacaNominal: bacaNominal });
@@ -1320,10 +1357,11 @@
     $('#dForm').addEventListener('submit', simpanDompet);
     $('#dHapus').addEventListener('click', hapusDompet);
 
+    modulCepat = window.SipealCepat.pasang({ h: h, $: $, rp: rp, state: state, ketStok: modulBarang.ketStok, dompet: dompetAktif, catat: catatCepat });
     state.pasti = true; renderAll(); pilihTampilan('catat');
   }
 
-  window.Sipeal = { renderAll: renderAll, simpanLokal: simpanLokal, resetLokal: resetLokal, toast: toast, bacaImpor: bacaImpor, pecahPesan: pecahPesan, bacaNominal: bacaNominal, tentukanKategori: tentukanKategori,
+  window.Sipeal = { cadangan: cadangan, bacaCadangan: bacaCadangan, pulihkan: pulihkan, renderAll: renderAll, simpanLokal: simpanLokal, resetLokal: resetLokal, toast: toast, bacaImpor: bacaImpor, pecahPesan: pecahPesan, bacaNominal: bacaNominal, tentukanKategori: tentukanKategori,
     bacaTransfer: bacaTransfer, state: state, hitungBulan: hitungBulan, saldoDompet: saldoDompet, totalSaldo: totalSaldo, saring: saring, tanggalDari: tanggalDari, bacaBanyakHari: bacaBanyakHari, hariKosong: hariKosong, saranUntuk: saranUntuk, namaSering: namaSering, kirim: kirimPesan, pilihDompet: pilihDompet, rp: rp };
   mulai();
 })();
