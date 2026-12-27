@@ -130,7 +130,7 @@
 
   /* ================= Data ================= */
   var KEY = 'sipeal.umkm.v1';   // wajib beda dari Sipeal pribadi: keduanya berbagi alamat github.io
-  var state = { tx: [], barang: [], dompet: salinDompet(), chats: {}, aktif: 'w-cash', lingkup: 'dompet', contoh: false, bulan: hariIni().slice(0, 7), nol: {}, catTipe: 'Pengeluaran', an: { q: '', tipe: 'Pengeluaran', rentang: 6, kat: '', banyak: 40 }, edit: null, editD: null };
+  var state = { tx: [], barang: [], bon: [], dompet: salinDompet(), chats: {}, aktif: 'w-cash', lingkup: 'dompet', contoh: false, bulan: hariIni().slice(0, 7), nol: {}, catTipe: 'Pengeluaran', an: { q: '', tipe: 'Pengeluaran', rentang: 6, kat: '', banyak: 40 }, edit: null, editD: null };
   var idSeq = 0;
   function newId(p) { idSeq++; return p + Date.now().toString(36) + idSeq + Math.random().toString(36).slice(2, 5); }
 
@@ -143,7 +143,7 @@
   function paket() {
     var chats = {};
     Object.keys(state.chats).forEach(function (k) { if (Array.isArray(state.chats[k])) chats[k] = state.chats[k].slice(-60); });
-    return JSON.stringify({ v: 2, tx: state.tx, barang: state.barang, dompet: state.dompet, chats: chats, aktif: state.aktif, lingkup: state.lingkup, contoh: state.contoh, nol: state.nol });
+    return JSON.stringify({ v: 2, tx: state.tx, barang: state.barang, bon: state.bon, dompet: state.dompet, chats: chats, aktif: state.aktif, lingkup: state.lingkup, contoh: state.contoh, nol: state.nol });
   }
   function simpanLokal() { try { localStorage.setItem(KEY, paket()); } catch (e) {} }
   function simpan() { simpanLokal(); if (window.SipealAwan) window.SipealAwan.dorong(); }
@@ -163,14 +163,15 @@
     state.contoh = !!o.contoh;
     state.nol = o.nol && typeof o.nol === 'object' ? o.nol : {};
     state.barang = Array.isArray(o.barang) ? o.barang : [];
+    state.bon = Array.isArray(o.bon) ? o.bon : [];
     return true;
   }
   function resetLokal() {
-    state.tx = []; state.barang = []; state.dompet = salinDompet(); state.chats = {}; state.aktif = 'w-cash'; state.lingkup = 'dompet'; state.contoh = false; state.nol = {};
+    state.tx = []; state.barang = []; state.bon = []; state.dompet = salinDompet(); state.chats = {}; state.aktif = 'w-cash'; state.lingkup = 'dompet'; state.contoh = false; state.nol = {};
     simpanLokal(); renderAll();
   }
   function buatTx(o) {
-    return { id: newId('t'), tgl: o.tgl, nama: o.nama, tipe: o.tipe, sub: o.sub, jumlah: o.jumlah, t: Date.now() + (idSeq / 1000), contoh: !!o.contoh, w: o.w || 'w-cash', ke: o.ke || '', j: o.j || null };
+    return { id: newId('t'), tgl: o.tgl, nama: o.nama, tipe: o.tipe, sub: o.sub, jumlah: o.jumlah, t: Date.now() + (idSeq / 1000), contoh: !!o.contoh, w: o.w || 'w-cash', ke: o.ke || '', j: o.j || null, bon: o.bon || '' };
   }
   function isiContoh() {
     var now = new Date(), hari = now.getDate(), bulanIni = iso(now).slice(0, 7), bulanLalu = geserBulan(bulanIni, -1), C = 'w-cash', E = 'w-ewallet', T = 'w-tabungan';
@@ -317,7 +318,7 @@
     var trf = it.tipe === 'Transfer';
     return h('li', { class: 'row t-' + it.tipe + (batal ? ' batal' : '') },
       h('span', { class: 'dot t' }),
-      h('div', { class: 'row-main' }, h('div', { class: 'row-name', text: it.nama }), h('div', { class: 'row-sub', text: trf ? it.sub : it.tipe + ' · ' + it.sub })),
+      h('div', { class: 'row-main' }, h('div', { class: 'row-name', text: it.nama }), h('div', { class: 'row-sub', text: trf ? it.sub : it.label || it.tipe + ' · ' + it.sub })),
       h('span', { class: 'amt' + (it.tipe === 'Pemasukan' ? ' in' : ''), text: (it.tipe === 'Pemasukan' ? '+' : '') + rp(it.jumlah) }));
   }
   function renderChat() {
@@ -406,10 +407,33 @@
     });
     pesanBot({ kind: 'catat', items: items, ids: ids, gagal: [], tgl: tgl, batal: false, catatan: catatan });
   }
+  /* Bon: utang pelanggan tidak menambah kas; pembayarannya baru masuk ke dompet */
+  function catatBon(hasil, dm, tgl) {
+    var items = [], ids = [], nama = [], untung = 0, adaBarang = false, barang = [];
+    hasil.forEach(function (r) {
+      if (r.bon) {
+        (r.barang || []).forEach(function (x) { barang.push(x.b); });
+        r.bon.forEach(function (x) {
+          var b = { id: newId('h'), tgl: tgl, t: Date.now() + (idSeq / 1000), nama: x.nama, ket: x.ket, jumlah: x.jumlah, w: dm.id, j: x.j };
+          state.bon.push(b); ids.push(b.id); nama.push(x.nama);
+          if (x.j) { adaBarang = true; untung += x.jumlah - x.j.q * x.j.beli; }
+          items.push({ nama: 'Bon ' + x.nama, tipe: 'Tagihan', sub: x.ket || 'Utang', label: x.ket || 'Belum dibayar', jumlah: x.jumlah, tgl: tgl });
+        });
+      } else {
+        var tx = buatTx({ tgl: tgl, nama: 'Bayar bon ' + r.bayar.nama, tipe: 'Pemasukan', sub: 'Pelunasan Bon', jumlah: r.bayar.jumlah, w: dm.id, bon: r.bayar.nama });
+        state.tx.push(tx); ids.push(tx.id); nama.push(r.bayar.nama);
+        items.push({ nama: tx.nama, tipe: tx.tipe, sub: tx.sub, jumlah: tx.jumlah, tgl: tgl });
+      }
+    });
+    var catatan = nama.filter(function (n, i) { return nama.indexOf(n) === i; }).map(function (n) { var s = modulBon.sisa(n); return 'Sisa bon ' + n + ': ' + (s > 0 ? rp(s) : 'lunas'); });
+    barang.forEach(function (b) { if (modulBarang.menipis(b)) catatan.push(b.nama + ' · ' + modulBarang.ketStok(b)); });
+    pesanBot({ kind: 'catat', items: items, ids: ids, gagal: [], tgl: tgl, batal: false, catatan: catatan });
+  }
   function kirimPesan(teks) {
     teks = teks.trim();
     if (!teks) return;
-    var tglPilih = $('#tgl').value || hariIni(), dm = dompetAktif(), bh, balas;
+    var tglPilih = $('#tgl').value || hariIni(), dm = dompetAktif(), bh, balas, bn, teksBon = teks, tglBon = tglPilih;
+    if (/\bkemarin\b/i.test(teks) && /^\s*(kemarin\s+)?(bon|bayar bon|lunas|pelunasan)\b/i.test(teks)) { teksBon = teks.replace(/\bkemarin\b/ig, ' ').trim(); tglBon = tambahHari(hariIni(), -1); }
     chat().push({ id: newId('m'), role: 'user', text: teks });
     var low = teks.toLowerCase();
 
@@ -435,7 +459,11 @@
       pesanTeks('Perintah tidak dikenal. Pakai /rekap, /hapus, /saldo, /impor, atau tulis transaksi.');
     } else if ((balas = modulBarang.perintah(teks))) {
       pesanTeks(balas);
-    } else if ((bh = bacaBanyakHari(teks, tglPilih))) {
+    } else if ((bh = bacaBanyakHari(teks, tglPilih)) && bh.grup.some(function (g) { return g.baris.some(function (s) { return /^(bon|bayar bon|lunas|pelunasan)\b/i.test(s); }); })) {
+      pesanTeks('Bon belum bisa untuk beberapa hari sekaligus. Pilih tanggalnya di kiri kolom ketik, lalu kirim per hari.');
+    } else if ((bn = modulBon.baca(teksBon))) {
+      if (bn.hasil) catatBon(bn.hasil, dm, tglBon); else pesanTeks(bn.galat || bn.info);
+    } else if (bh) {
       if (bh.grup.some(function (g) { return g.baris.some(function (s) { var x = modulBarang.kulak(s) || modulBarang.jual(s); return x && x.baris; }); })) pesanTeks('Penjualan dan kulakan per barang belum bisa untuk beberapa hari sekaligus. Pilih tanggalnya di kiri kolom ketik, lalu kirim per hari.');
       else siapkanBanyak(bh);
     } else {
@@ -471,6 +499,7 @@
     var m = chat().filter(function (x) { return x.id === msgId; })[0];
     if (!m || m.batal) return;
     state.tx = state.tx.filter(function (t) { return m.ids.indexOf(t.id) === -1; });
+    state.bon = state.bon.filter(function (b) { return m.ids.indexOf(b.id) === -1; });
     m.batal = true; simpan(); renderAll(); toast('Dibatalkan');
   }
   function pindahSaldo() {
@@ -610,13 +639,16 @@
       if (t.tgl.indexOf(awalan) !== 0 || t.tipe !== 'Pemasukan' || (wid !== null && dw(t) !== wid)) return;
       if (t.j) { r.omzet += t.jumlah; r.untung += untungTx(t); } else if (t.sub === 'Penjualan') r.tanpa += t.jumlah;
     });
+    state.bon.forEach(function (b) {   // barang yang dibon sudah terjual, jadi untungnya ikut dihitung
+      if (b.tgl.indexOf(awalan) === 0 && b.j && (wid === null || dw(b) === wid)) { r.omzet += b.jumlah; r.untung += b.jumlah - b.j.q * b.j.beli; }
+    });
     return r;
   }
   function bagianUntung(wid) {
     var daftar = [[labelBulan(state.bulan), hitungUntung(state.bulan, wid)]];
     if (state.bulan === hariIni().slice(0, 7)) daftar.unshift(['Hari ini', hitungUntung(hariIni(), wid)]);
     return h('div', { class: 'sec' },
-      h('div', { class: 'sec-head' }, h('h2', { class: 'sec-title', text: 'Untung penjualan' }), h('span', { class: 'sec-note', text: 'sebelum biaya lain' })),
+      h('div', { class: 'sec-head' }, h('h2', { class: 'sec-title', text: 'Untung penjualan' }), h('span', { class: 'sec-note', text: 'sebelum biaya lain, termasuk barang dibon' })),
       daftar.map(function (x) {
         var r = x[1];
         return h('div', {},
@@ -999,7 +1031,8 @@
     return h('div', { class: 'seg desk-only', role: 'group', 'aria-label': 'Tampilan kanan' },
       h('button', { type: 'button', 'aria-pressed': aktif === 'ringkasan' ? 'true' : 'false', text: 'Ringkasan', onclick: function () { pilihTampilan('ringkasan'); } }),
       h('button', { type: 'button', 'aria-pressed': aktif === 'analisis' ? 'true' : 'false', text: 'Analisis', onclick: function () { pilihTampilan('analisis'); } }),
-      h('button', { type: 'button', 'aria-pressed': 'false', text: 'Barang', onclick: function () { pilihTampilan('barang'); } }));
+      h('button', { type: 'button', 'aria-pressed': 'false', text: 'Barang', onclick: function () { pilihTampilan('barang'); } }),
+      h('button', { type: 'button', 'aria-pressed': 'false', text: 'Bon', onclick: function () { pilihTampilan('bon'); } }));
   }
   function labelRentang(n) { return n === 0 ? 'semua waktu' : n + ' bulan terakhir'; }
   function renderAnalisis() {
@@ -1183,7 +1216,7 @@
   var CONTOH_KETIK = M.CONTOH_KETIK;
   function renderAll() {
     if (!dompetById(state.aktif)) state.aktif = state.dompet[0].id;
-    tema(); renderKartu(); renderChat(); renderRingkasan(); renderAnalisis(); renderSaran(); renderKosong(); modulBarang.render();
+    tema(); renderKartu(); renderChat(); renderRingkasan(); renderAnalisis(); renderSaran(); renderKosong(); modulBarang.render(); modulBon.render();
     var dm = dompetAktif(); $('#teks').placeholder = dm.nama + ': ' + (CONTOH_KETIK[dm.jenis] || CONTOH_KETIK.lain);
   }
   function segarkanKirim() { $('#kirim').disabled = !$('#teks').value.trim(); }
@@ -1200,12 +1233,16 @@
     $('#navRingkasan').setAttribute('aria-current', v === 'ringkasan' ? 'page' : 'false');
     $('#navAnalisis').setAttribute('aria-current', v === 'analisis' ? 'page' : 'false');
     $('#navBarang').setAttribute('aria-current', v === 'barang' ? 'page' : 'false');
+    $('#navBon').setAttribute('aria-current', v === 'bon' ? 'page' : 'false');
     if (v === 'catat') { var f = $('#feed'); f.scrollTop = f.scrollHeight; }
   }
 
-  var modulBarang;
+  var modulBarang, modulBon;
+  function isiChat(teks) { var f = $('#teks'); pilihTampilan('catat'); f.value = teks; f.focus(); segarkanKirim(); }
   function mulai() {
     modulBarang = window.SipealBarang.pasang({ h: h, $: $, rp: rp, state: state, newId: newId, simpan: simpan, toast: toast, bacaNominal: bacaNominal });
+    modulBon = window.SipealBon.pasang({ h: h, $: $, rp: rp, state: state, simpan: simpan, renderAll: renderAll, toast: toast, bacaNominal: bacaNominal, labelHari: labelHari, isiChat: isiChat,
+      jual: modulBarang.jual, awalanBarang: function (s) { var x = String(s).toLowerCase(); return !!modulBarang.awalan(x) || state.barang.some(function (b) { return b.nama.toLowerCase() === x; }); } });
     if (!muat()) { isiContoh(); }
     $('#tgl').value = hariIni(); $('#tgl').max = tambahHari(hariIni(), 0);
     segarkanTanggal(); segarkanKirim();
@@ -1237,6 +1274,7 @@
     $('#navAnalisis').addEventListener('click', function () { pilihTampilan('analisis'); });
     $('#total').addEventListener('click', bukaGabungan);
     $('#navBarang').addEventListener('click', function () { pilihTampilan('barang'); });
+    $('#navBon').addEventListener('click', function () { pilihTampilan('bon'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ke]'), function (b) { b.addEventListener('click', function () { pilihTampilan(b.getAttribute('data-ke')); }); });
 
     $('#eTipe').addEventListener('change', function () { isiSub($('#eTipe').value, null); });
@@ -1266,6 +1304,7 @@
       } else {
         t.tipe = $('#eTipe').value; t.sub = $('#eSub').value; t.w = $('#eDompet').value;
         if (t.j && (t.j.masuk ? t.tipe !== 'Pengeluaran' || t.sub !== 'Kulakan' : t.tipe !== 'Pemasukan' || t.sub !== 'Penjualan')) t.j = null;
+        if (t.tipe !== 'Pemasukan' || t.sub !== 'Pelunasan Bon') t.bon = '';
       }
       t.nama = $('#eNama').value.trim() || t.nama; t.jumlah = jumlah; t.tgl = $('#eTgl').value || t.tgl;
       tutupEdit(); simpan(); renderAll(); toast('Tersimpan');

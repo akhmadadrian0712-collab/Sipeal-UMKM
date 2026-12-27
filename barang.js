@@ -25,7 +25,7 @@ window.SipealBarang = {
     /* Stok dihitung dari catatan (kulakan menambah, penjualan mengurangi), jadi "Batalkan" otomatis mengembalikannya.
        b.awal = angka dasar; null berarti stok barang ini belum dicatat. */
     var BATAS = 5;
-    function gerak(id) { return state.tx.reduce(function (a, t) { return t.j && t.j.b === id ? a + (t.j.masuk ? t.j.q : -t.j.q) : a; }, 0); }
+    function gerak(id) { return state.tx.concat(state.bon).reduce(function (a, t) { return t.j && t.j.b === id ? a + (t.j.masuk ? t.j.q : -t.j.q) : a; }, 0); }
     function stok(b) { return typeof b.awal === 'number' ? b.awal + gerak(b.id) : null; }
     function batas(b) { return typeof b.min === 'number' ? b.min : BATAS; }
     function menipis(b) { var s = stok(b); return s !== null && s <= batas(b); }
@@ -183,6 +183,6 @@ window.SipealBarang = {
       tutup(); A.simpan(); render(); A.toast('Barang tersimpan');
     });
 
-    return { perintah: function (t) { return perintahStok(t) || perintah(t); }, jual: jual, kulak: kulak, render: render, mulaiLacak: mulaiLacak, menipis: menipis, ketStok: ketStok };
+    return { awalan: awalan, perintah: function (t) { return perintahStok(t) || perintah(t); }, jual: jual, kulak: kulak, render: render, mulaiLacak: mulaiLacak, menipis: menipis, ketStok: ketStok };
   }
 };

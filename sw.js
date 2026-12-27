@@ -1,7 +1,7 @@
 /* Service worker Sipeal Usaha: aplikasi tetap terbuka saat offline.
    Berkas aplikasi diambil dari internet bila bisa (jadi selalu terbaru), dan dari simpanan bila offline. */
-var NAMA = 'sipeal-umkm-v7';
-var INTI = ['./', 'index.html', 'gaya.css', 'dagang.js', 'barang.js', 'app.js', 'excel.js', 'pengaturan.js', 'awan.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+var NAMA = 'sipeal-umkm-v8';
+var INTI = ['./', 'index.html', 'gaya.css', 'dagang.js', 'barang.js', 'bon.js', 'app.js', 'excel.js', 'pengaturan.js', 'awan.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 var LUAR = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', function (e) {

@@ -59,14 +59,18 @@
 
   $('#setExcel').addEventListener('click', function () {
     var tx = catatan(), brg = S.state.barang;
-    if (!tx.length && !brg.length) { S.toast('Belum ada data untuk diekspor'); return; }
+    if (!tx.length && !brg.length && !S.state.bon.length) { S.toast('Belum ada data untuk diekspor'); return; }
     var gerak = {};
-    S.state.tx.forEach(function (t) { if (t.j) gerak[t.j.b] = (gerak[t.j.b] || 0) + (t.j.masuk ? t.j.q : -t.j.q); });
+    S.state.tx.concat(S.state.bon).forEach(function (t) { if (t.j) gerak[t.j.b] = (gerak[t.j.b] || 0) + (t.j.masuk ? t.j.q : -t.j.q); });
     unduh(window.SipealExcel([
       { nama: 'Transaksi', lebar: [12, 30, 13, 17, 13, 14, 14, 7], baris: [KEPALA].concat(tx.map(function (r) { return [{ tgl: r[0] }].concat(r.slice(1)); })) },
       { nama: 'Barang', lebar: [30, 13, 13, 13, 9], baris: [['nama', 'harga beli', 'harga jual', 'untung', 'stok']].concat(brg.map(function (b) {
         return [b.nama, b.beli, b.jual, b.jual - b.beli, typeof b.awal === 'number' ? b.awal + (gerak[b.id] || 0) : ''];
-      })) }
+      })) },
+      { nama: 'Bon', lebar: [12, 24, 30, 13], baris: [['tanggal', 'pelanggan', 'keterangan', 'jumlah']].concat(
+        S.state.bon.map(function (b) { return [b.tgl, b.nama, b.ket || 'Bon', b.jumlah]; }),
+        S.state.tx.filter(function (t) { return t.bon; }).map(function (t) { return [t.tgl, t.bon, 'Bayar', -t.jumlah]; })
+      ).map(function (r, i) { return i ? [{ tgl: r[0] }].concat(r.slice(1)) : r; }) }
     ]), 'xlsx');
     S.toast('File Excel diunduh');
   });

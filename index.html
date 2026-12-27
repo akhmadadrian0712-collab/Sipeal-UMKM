@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=7">
+<link rel="stylesheet" href="gaya.css?v=8">
 </head>
 <body>
 <div class="app" id="app" data-view="catat">
@@ -59,11 +59,26 @@
           <button type="button" data-ke="ringkasan">Ringkasan</button>
           <button type="button" data-ke="analisis">Analisis</button>
           <button type="button" data-ke="barang" aria-pressed="true">Barang</button>
+          <button type="button" data-ke="bon">Bon</button>
         </div>
         <div class="sec-head"><h2 class="sec-title">Daftar barang</h2><span class="sec-note" id="brgJumlah"></span></div>
         <input class="field cari" id="brgCari" type="search" placeholder="Cari barang" autocomplete="off" aria-label="Cari barang">
         <button type="button" class="btn primary" id="brgTambah">+ Barang</button>
         <div id="brgDaftar" class="brg-daftar"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="p-bon" aria-label="Bon pelanggan">
+      <div class="scroll">
+        <div class="seg desk-only" role="group" aria-label="Tampilan kanan">
+          <button type="button" data-ke="ringkasan">Ringkasan</button>
+          <button type="button" data-ke="analisis">Analisis</button>
+          <button type="button" data-ke="barang">Barang</button>
+          <button type="button" data-ke="bon" aria-pressed="true">Bon</button>
+        </div>
+        <div class="sec-head"><h2 class="sec-title">Bon pelanggan</h2><span class="sec-note" id="bonJumlah"></span></div>
+        <div class="stat3 satu"><div><small>Total belum dibayar</small><b id="bonTotal"></b></div></div>
+        <div id="bonDaftar"></div>
       </div>
     </section>
   </main>
@@ -84,6 +99,10 @@
     <button type="button" id="navBarang">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5L12 3l9 4.500v9L12 21l-9-4.500zM3 7.500l9 4.500 9-4.500M12 12v9"/></svg>
       Barang
+    </button>
+    <button type="button" id="navBon">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>
+      Bon
     </button>
   </nav>
 
@@ -188,6 +207,8 @@
             <li><code>kulakan chiki 40 60rb</code> belanja stok</li>
             <li><code>stok chiki 25</code> koreksi stok</li>
             <li><code>barang chiki beli 1500 jual 2000</code> tambah barang</li>
+            <li><code>bon Bu Sri 15rb</code> atau <code>bon Bu Sri chiki 3</code> pelanggan utang</li>
+            <li><code>bayar bon Bu Sri 10rb</code> cicil, <code>lunas Bu Sri</code> bayar semua</li>
             <li><code>plastik 10rb</code> biaya</li>
             <li><code>pindah 100rb ke QRIS</code> pindah saldo</li>
             <li><code>/saldo 250rb</code> sesuaikan saldo</li>
@@ -209,16 +230,17 @@
   <div class="toast" id="toast" hidden></div>
 </div>
 
-<script src="dagang.js?v=7"></script>
-<script src="barang.js?v=7"></script>
-<script src="app.js?v=7"></script>
-<script src="excel.js?v=7"></script>
-<script src="pengaturan.js?v=7"></script>
+<script src="dagang.js?v=8"></script>
+<script src="barang.js?v=8"></script>
+<script src="bon.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="excel.js?v=8"></script>
+<script src="pengaturan.js?v=8"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=7"></script>
-<script src="awan.js?v=7"></script>
+<script src="firebase-config.js?v=8"></script>
+<script src="awan.js?v=8"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
