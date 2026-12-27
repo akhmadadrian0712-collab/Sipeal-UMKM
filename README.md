@@ -14,6 +14,7 @@ Pencatat keuangan untuk usaha dagang kecil (toko kelontong, grosir jajan). Dikem
 | `bon.js` | modul Dagang: bon pelanggan |
 | `laporan.js` | laba rugi dan barang terlaris |
 | `cepat.js` | jual cepat tanpa mengetik |
+| `rekap.js` | susunan lembar ekspor Excel |
 | `awan.js` | login dan sinkron akun |
 | `firebase-config.js`, `firestore.rules` | pengaturan Firebase |
 

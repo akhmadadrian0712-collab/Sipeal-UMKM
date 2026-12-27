@@ -1,0 +1,120 @@
+/* Susunan lembar Excel: dikelompokkan per jenis, metode (dompet), barang, dan pelanggan bon.
+   Subtotal memakai rumus, rinciannya bisa dilipat lewat tombol +/- di Excel. */
+window.SipealRekap = function (state) {
+  'use strict';
+  var dompet = {}; state.dompet.forEach(function (d) { dompet[d.id] = d.nama; });
+  function urutWaktu(a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : a.t - b.t; }
+  var tx = state.tx.filter(function (t) { return !t.contoh; }).sort(urutWaktu), bon = state.bon.slice().sort(urutWaktu);
+  function w(t) { return dompet[t.w] ? t.w : state.dompet[0].id; }
+  function huruf(i) { return String.fromCharCode(65 + i); }
+  function jumlahkan(daftar, f) { return daftar.reduce(function (a, x) { return a + f(x); }, 0); }
+  function kelompok(daftar, kunci) {
+    var peta = {}, urut = [];
+    daftar.forEach(function (x) { var k = kunci(x); if (!peta[k]) { peta[k] = []; urut.push(k); } peta[k].push(x); });
+    return urut.map(function (k) { return { nama: k, isi: peta[k] }; });
+  }
+  /* Menambah satu kelompok: judul, rincian (bisa dilipat), lalu subtotal. kolomTotal = indeks kolom yang dijumlah. */
+  function blok(baris, judul, rincian, kolomTotal, labelTotal, lebar) {
+    baris.push({ gaya: 'grup', sel: [judul].concat(new Array(lebar - 1).fill('')) });
+    var dari = baris.length + 1;
+    rincian.forEach(function (r) { baris.push({ lipat: true, sel: r }); });
+    var sampai = baris.length, total = new Array(lebar).fill('');
+    total[0] = labelTotal;
+    kolomTotal.forEach(function (k) {
+      total[k] = { f: 'SUBTOTAL(9,' + huruf(k) + dari + ':' + huruf(k) + sampai + ')', v: jumlahkan(rincian, function (r) { return typeof r[k] === 'number' ? r[k] : 0; }) };
+    });
+    baris.push({ gaya: 'total', sel: total }, []);
+    return { baris: sampai + 1, total: total };
+  }
+
+  /* 1. Per jenis, lalu per kategori */
+  var jenis = [['tanggal', 'nama', 'kategori', 'metode', 'jumlah']];
+  ['Pemasukan', 'Pengeluaran', 'Tagihan', 'Tabungan', 'Transfer'].forEach(function (tipe) {
+    kelompok(tx.filter(function (t) { return t.tipe === tipe; }), function (t) { return t.sub; }).forEach(function (g) {
+      blok(jenis, tipe + ' · ' + g.nama, g.isi.map(function (t) {
+        return [{ tgl: t.tgl }, t.nama, t.sub, tipe === 'Transfer' ? dompet[w(t)] + ' → ' + (dompet[t.ke] || '?') : dompet[w(t)], t.jumlah];
+      }), [4], 'Total ' + g.nama, 5);
+    });
+  });
+
+  /* 2. Per metode: uang masuk dan keluar tiap dompet */
+  var metode = [['tanggal', 'nama', 'jenis', 'kategori', 'masuk', 'keluar']], saldo = [];
+  state.dompet.forEach(function (d) {
+    var isi = [];
+    tx.forEach(function (t) {
+      var masuk = (t.tipe === 'Pemasukan' && w(t) === d.id) || (t.tipe === 'Transfer' && t.ke === d.id);
+      var keluar = !masuk && w(t) === d.id && t.tipe !== 'Pemasukan';
+      if (masuk || keluar) isi.push([{ tgl: t.tgl }, t.nama, t.tipe, t.sub, masuk ? t.jumlah : '', keluar ? t.jumlah : '']);
+    });
+    var m = jumlahkan(isi, function (r) { return r[4] || 0; }), k = jumlahkan(isi, function (r) { return r[5] || 0; });
+    saldo.push([d.nama, d.saldoAwal, m, k]);
+    if (isi.length) blok(metode, d.nama, isi, [4, 5], 'Total ' + d.nama, 6);
+  });
+
+  /* 3. Per barang: rekap dan rincian (penjualan tunai, bon, kulakan) */
+  var gerak = tx.filter(function (t) { return t.j; }).map(function (t) { return { x: t, cara: dompet[w(t)] }; })
+    .concat(bon.filter(function (b) { return b.j; }).map(function (b) { return { x: b, cara: 'Bon · ' + b.nama }; }))
+    .sort(function (a, b) { return urutWaktu(a.x, b.x); });
+  var rekap = [['barang', 'terjual', 'penjualan', 'modal terjual', 'untung', 'dikulak', 'belanja kulakan', 'stok sekarang']];
+  var rinci = [['tanggal', 'kegiatan', 'metode', 'qty jual', 'penjualan', 'modal', 'untung', 'qty kulakan', 'belanja']];
+  state.barang.slice().sort(function (a, b) { return a.nama.localeCompare(b.nama, 'id'); }).forEach(function (b) {
+    var isi = gerak.filter(function (g) { return g.x.j.b === b.id; }).map(function (g) {
+      var t = g.x, j = t.j, modal = j.masuk ? 0 : j.q * j.beli;
+      return [{ tgl: t.tgl }, j.masuk ? 'Kulakan' : 'Jual', g.cara, j.masuk ? '' : j.q, j.masuk ? '' : t.jumlah, j.masuk ? '' : modal, j.masuk ? '' : t.jumlah - modal, j.masuk ? j.q : '', j.masuk ? t.jumlah : ''];
+    });
+    function tot(k) { return jumlahkan(isi, function (r) { return r[k] || 0; }); }
+    var stok = typeof b.awal === 'number' ? b.awal + tot(7) - tot(3) : '';
+    rekap.push([b.nama, tot(3), tot(4), tot(5), tot(6), tot(7), tot(8), stok]);
+    if (isi.length) blok(rinci, b.nama, isi, [3, 4, 5, 6, 7, 8], 'Total ' + b.nama, 9);
+  });
+  if (rekap.length > 1) {
+    var akhir = rekap.length;
+    rekap.push({ gaya: 'total', sel: ['TOTAL'].concat([1, 2, 3, 4, 5, 6].map(function (k) {
+      return { f: 'SUM(' + huruf(k) + '2:' + huruf(k) + akhir + ')', v: jumlahkan(rekap.slice(1, akhir), function (r) { return r[k]; }) };
+    }), ['']) });
+  }
+
+  /* 4. Bon per pelanggan */
+  var utang = [['tanggal', 'keterangan', 'bon', 'dibayar']];
+  var semuaBon = bon.map(function (b) { return { n: b.nama, tgl: b.tgl, t: b.t, r: [{ tgl: b.tgl }, b.ket || 'Bon', b.jumlah, ''] }; })
+    .concat(tx.filter(function (t) { return t.bon; }).map(function (t) { return { n: t.bon, tgl: t.tgl, t: t.t, r: [{ tgl: t.tgl }, 'Bayar lewat ' + dompet[w(t)], '', t.jumlah] }; }))
+    .sort(urutWaktu);
+  var sisaBon = [];
+  kelompok(semuaBon, function (x) { return x.n.toLowerCase(); }).forEach(function (g) {
+    var nama = g.isi[0].n, rincian = g.isi.map(function (x) { return x.r; });
+    var h = blok(utang, nama, rincian, [2, 3], 'Total ' + nama, 4);
+    sisaBon.push([nama, h.total[2].v - h.total[3].v]);
+  });
+
+  /* 0. Ringkasan */
+  var ringkas = [['ringkasan', 'awal', 'masuk', 'keluar', 'saldo']];
+  ringkas.push({ gaya: 'grup', sel: ['Per metode (dompet)', '', '', '', ''] });
+  var r1 = ringkas.length + 1;
+  saldo.forEach(function (s) { var r = ringkas.length + 1; ringkas.push([s[0], s[1], s[2], s[3], { f: 'B' + r + '+C' + r + '-D' + r, v: s[1] + s[2] - s[3] }]); });
+  var r2 = ringkas.length;
+  ringkas.push({ gaya: 'total', sel: ['Total'].concat([1, 2, 3, 4].map(function (k) {
+    return { f: 'SUM(' + huruf(k) + r1 + ':' + huruf(k) + r2 + ')', v: jumlahkan(saldo, function (s) { return k === 4 ? s[1] + s[2] - s[3] : s[k]; }) };
+  })) }, []);
+  ringkas.push({ gaya: 'grup', sel: ['Per jenis transaksi', 'jumlah', '', '', ''] });
+  kelompok(tx.filter(function (t) { return t.tipe !== 'Transfer'; }), function (t) { return t.tipe + ' · ' + t.sub; })
+    .sort(function (a, b) { return a.nama.localeCompare(b.nama, 'id'); })
+    .forEach(function (g) { ringkas.push([g.nama, jumlahkan(g.isi, function (t) { return t.jumlah; })]); });
+  if (sisaBon.length) {
+    ringkas.push([], { gaya: 'grup', sel: ['Bon pelanggan', 'sisa', '', '', ''] });
+    sisaBon.forEach(function (s) { ringkas.push([s[0], s[1]]); });
+  }
+
+  var semua = [['tanggal', 'nama', 'jenis', 'kategori', 'jumlah', 'metode', 'ke dompet', 'qty']].concat(tx.map(function (t) {
+    return [{ tgl: t.tgl }, t.nama, t.tipe, t.sub, t.jumlah, dompet[w(t)], dompet[t.ke] || '', t.j ? t.j.q : ''];
+  }));
+
+  return [
+    { nama: 'Ringkasan', lebar: [34, 14, 14, 14, 14], baris: ringkas },
+    { nama: 'Per Jenis', lebar: [14, 30, 18, 22, 14], baris: jenis },
+    { nama: 'Per Metode', lebar: [14, 30, 14, 18, 14, 14], baris: metode },
+    { nama: 'Rekap Barang', lebar: [28, 10, 14, 15, 13, 10, 17, 15], baris: rekap, filter: false },
+    { nama: 'Rincian Barang', lebar: [14, 12, 20, 10, 13, 13, 13, 13, 13], baris: rinci },
+    { nama: 'Bon', lebar: [14, 30, 14, 14], baris: utang },
+    { nama: 'Semua Transaksi', lebar: [12, 30, 13, 17, 13, 14, 14, 7], baris: semua, filter: true }
+  ];
+};
